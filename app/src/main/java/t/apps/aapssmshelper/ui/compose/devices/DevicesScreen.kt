@@ -14,6 +14,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,21 +23,23 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import t.apps.aapssmshelper.domain.RemoteDevice
+import t.apps.aapssmshelper.domain.Device
 import t.apps.aapssmshelper.ui.theme.AAPSSMSHelperTheme
 
 @Composable
-fun DeviceListScreen(
-    modifier: Modifier = Modifier,
-    viewModel: DeviceListViewModel = hiltViewModel()
+fun DevicesScreen(
+    viewModel: DevicesViewModel = hiltViewModel()
 ) {
-
+    val devices by viewModel.devices.collectAsState()
+    DeviceList(items = devices)
 }
+
+// ======================================= 设备列表 =======================================
 
 @Composable
 internal fun DeviceList(
     modifier: Modifier = Modifier,
-    items: List<RemoteDevice> = emptyList()
+    items: List<Device> = emptyList()
 ) {
     LazyColumn(modifier = modifier) {
         items(items) { item ->
@@ -45,10 +49,22 @@ internal fun DeviceList(
 }
 
 @Composable
+@Preview
+internal fun PreviewDeviceList() {
+    AAPSSMSHelperTheme() {
+        DeviceList(
+            items = List(10) { mockDevice(it.toString()) },
+        )
+    }
+}
+
+// ======================================= 设备条目 =======================================
+
+@Composable
 internal fun DeviceItem(
     modifier: Modifier = Modifier,
     currentProgress: Float = 0.5f,
-    item: RemoteDevice = RemoteDevice(),
+    item: Device = Device(),
 ) {
     Column {
         Box(
@@ -96,38 +112,14 @@ internal fun DeviceItem(
 internal fun PreviewDeviceItem() {
     AAPSSMSHelperTheme() {
         DeviceItem(
-            item = RemoteDevice(
-                name = "Device Name",
-                code = "123456"
-            )
+            item = mockDevice()
         )
     }
 }
 
-@Composable
-@Preview
-internal fun PreviewDeviceList() {
-    AAPSSMSHelperTheme() {
-        DeviceList(
-            items = listOf(
-                RemoteDevice(),
-                RemoteDevice(),
-                RemoteDevice(),
-                RemoteDevice(),
-                RemoteDevice(),
-            )
-        )
-    }
-}
-
-@Composable
-@Preview(
-    showBackground = true,
-    showSystemUi = true,
-    device = "spec:width=411dp,height=891dp,dpi=160"
-)
-internal fun PreviewDeviceListScreen() {
-    AAPSSMSHelperTheme() {
-        DeviceListScreen()
-    }
+private fun mockDevice(index: String = ""): Device {
+    return Device(
+        name = "设备 $index",
+        code = "123456"
+    )
 }

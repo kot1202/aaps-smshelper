@@ -6,11 +6,11 @@ import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface DeviceDao {
+interface DeviceEntityDao {
 
-    @Query("SELECT * FROM $TABLE_NAME_REMOTE_DEVICE")
-    fun observeAll(): Flow<List<LocalDevice>>
+    @Query("SELECT * FROM $TABLE_NAME_DEVICE")
+    fun observeAll(): Flow<List<DeviceEntity>>
 
     @Insert
-    suspend fun insert(remoteDevice: LocalDevice)
+    suspend fun insert(entity: DeviceEntity)
 }

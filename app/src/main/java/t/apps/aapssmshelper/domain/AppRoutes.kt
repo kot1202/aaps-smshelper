@@ -2,9 +2,15 @@ package t.apps.aapssmshelper.domain
 
 import kotlinx.serialization.Serializable
 
+/**
+ * 导航 - 命令集
+ * */
 @Serializable
-object NavControls
+object NavCommands
 
+/**
+ * 导航 - 设备列表
+ * */
 @Serializable
 object NavDevices
 

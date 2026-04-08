@@ -8,9 +8,12 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import t.apps.aapssmshelper.repositories.AppDatabase
-import t.apps.aapssmshelper.repositories.device.RemoteDeviceRepository
-import t.apps.aapssmshelper.repositories.device.RemoteDeviceRepositoryImpl
-import t.apps.aapssmshelper.repositories.device.sources.local.DeviceDao
+import t.apps.aapssmshelper.repositories.commands.CommandRepository
+import t.apps.aapssmshelper.repositories.commands.CommandRepositoryImpl
+import t.apps.aapssmshelper.repositories.commands.source.local.CommandLocalSource
+import t.apps.aapssmshelper.repositories.device.DeviceRepository
+import t.apps.aapssmshelper.repositories.device.DeviceRepositoryImpl
+import t.apps.aapssmshelper.repositories.device.sources.local.DeviceEntityDao
 import t.apps.aapssmshelper.utils.AppExecutors
 import t.apps.aapssmshelper.utils.AppExecutorsImpl
 import javax.inject.Singleton
@@ -37,13 +40,21 @@ open class ProvideModule {
     @Singleton
     @Provides
     fun provideRemoteDeviceRepository(
-        deviceDao: DeviceDao
-    ): RemoteDeviceRepository {
-        return RemoteDeviceRepositoryImpl(deviceDao)
+        deviceDao: DeviceEntityDao
+    ): DeviceRepository {
+        return DeviceRepositoryImpl(deviceDao)
     }
 
     @Provides
-    fun provideRemoteDeviceDao(appDatabase: AppDatabase): DeviceDao {
+    fun provideRemoteDeviceDao(appDatabase: AppDatabase): DeviceEntityDao {
         return appDatabase.remoteDeviceDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideCommandRepository(
+        localSource: CommandLocalSource
+    ): CommandRepository {
+        return CommandRepositoryImpl(localSource)
     }
 }

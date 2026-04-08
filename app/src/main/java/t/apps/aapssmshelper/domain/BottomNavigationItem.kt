@@ -18,7 +18,7 @@ val navigationItems = listOf(
     BottomNavigationItem(
         icon = R.drawable.ic_remote_controls,
         name = R.string.bottom_nav_remote_controls,
-        route = NavControls
+        route = NavCommands
     ),
     BottomNavigationItem(
         icon = R.drawable.ic_remote_devices,

@@ -9,8 +9,8 @@ import androidx.room.PrimaryKey
  * @property name 设备名称
  * @property id 唯一ID
  * */
-@Entity(tableName = TABLE_NAME_REMOTE_DEVICE)
-data class LocalDevice(
+@Entity(tableName = TABLE_NAME_DEVICE)
+data class DeviceEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val name: String,
     val secret: String,

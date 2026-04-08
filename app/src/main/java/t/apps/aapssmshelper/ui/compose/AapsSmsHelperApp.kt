@@ -27,11 +27,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import t.apps.aapssmshelper.R
 import t.apps.aapssmshelper.domain.BottomNavigationItem
-import t.apps.aapssmshelper.domain.NavControls
+import t.apps.aapssmshelper.domain.NavCommands
 import t.apps.aapssmshelper.domain.NavDevices
 import t.apps.aapssmshelper.domain.navigationItems
 import t.apps.aapssmshelper.ui.compose.commands.CommandsScreen
-import t.apps.aapssmshelper.ui.compose.devices.DeviceListScreen
+import t.apps.aapssmshelper.ui.compose.devices.DevicesScreen
 import t.apps.aapssmshelper.ui.theme.AAPSSMSHelperTheme
 
 @Composable
@@ -42,7 +42,7 @@ fun AapsSmsHelperApp(
     val currentDestination = navBackStackEntry?.destination
     val currentRoute = when {
         null == currentDestination -> null
-        currentDestination.hasRoute(NavControls::class) -> NavControls
+        currentDestination.hasRoute(NavCommands::class) -> NavCommands
         currentDestination.hasRoute(NavDevices::class) -> NavDevices
         else -> null
     }
@@ -73,13 +73,13 @@ fun AapsSmsHelperApp(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = NavControls,
+            startDestination = NavCommands,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            composable<NavControls> { CommandsScreen() }
-            composable<NavDevices> { DeviceListScreen() }
+            composable<NavCommands> { CommandsScreen() }
+            composable<NavDevices> { DevicesScreen() }
         }
     }
 }
@@ -92,7 +92,7 @@ private fun AppTopBar(
     onAddDevice: () -> Unit = {},
 ) {
     val titleRes = when (current) {
-        is NavControls -> R.string.top_bar_remote_controls
+        is NavCommands -> R.string.top_bar_remote_controls
         is NavDevices -> R.string.top_bar_remote_devices
         else -> throw IllegalArgumentException("unknown route")
     }
