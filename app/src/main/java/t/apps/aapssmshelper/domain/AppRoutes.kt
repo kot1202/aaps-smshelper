@@ -14,3 +14,5 @@ object NavCommands
 @Serializable
 object NavDevices
 
+@Serializable
+class NavEditorDevice()

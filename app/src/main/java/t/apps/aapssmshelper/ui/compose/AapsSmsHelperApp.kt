@@ -1,7 +1,6 @@
 package t.apps.aapssmshelper.ui.compose
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -9,7 +8,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,8 +27,10 @@ import t.apps.aapssmshelper.R
 import t.apps.aapssmshelper.domain.BottomNavigationItem
 import t.apps.aapssmshelper.domain.NavCommands
 import t.apps.aapssmshelper.domain.NavDevices
+import t.apps.aapssmshelper.domain.NavEditorDevice
 import t.apps.aapssmshelper.domain.navigationItems
 import t.apps.aapssmshelper.ui.compose.commands.CommandsScreen
+import t.apps.aapssmshelper.ui.compose.devices.DeviceEditorScreen
 import t.apps.aapssmshelper.ui.compose.devices.DevicesScreen
 import t.apps.aapssmshelper.ui.theme.AAPSSMSHelperTheme
 
@@ -47,39 +47,43 @@ fun AapsSmsHelperApp(
         else -> null
     }
 
-    Scaffold(
-        topBar = {
-            if (null != currentRoute) {
-                AppTopBar(
-                    current = currentRoute,
-                    onAddDevice = {
-                        // TODO: 添加设备
-                    }
-                )
-            }
-        },
-        bottomBar = {
-            if (null != currentRoute) {
-                AppBottomBar(
-                    isSelected = { item ->
-                        item.route == currentRoute
-                    },
-                    onClick = { item ->
-                        navController.navigate(item.route)
-                    }
-                )
-            }
+    Column {
+        if (null != currentRoute) {
+            AppTopBar(
+                current = currentRoute,
+                onAddDevice = {
+                    navController.navigate(NavEditorDevice())
+                }
+            )
         }
-    ) { innerPadding ->
+
         NavHost(
             navController = navController,
             startDestination = NavCommands,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
+            modifier = Modifier.weight(1f)
         ) {
             composable<NavCommands> { CommandsScreen() }
             composable<NavDevices> { DevicesScreen() }
+            composable<NavEditorDevice> {
+                DeviceEditorScreen()
+            }
+        }
+
+        if (null != currentRoute) {
+            AppBottomBar(
+                isSelected = { item ->
+                    item.route == currentRoute
+                },
+                onClick = { item ->
+                    navController.navigate(item.route) {
+                        popUpTo(navController.graph.startDestinationId) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
+            )
         }
     }
 }
