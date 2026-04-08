@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">AAPS SMS Helper</string>
+
+    <!-- Bottom Nav -->
+    <string name="bottom_nav_remote_controls">控制</string>
+    <string name="bottom_nav_remote_devices">设备</string>
+
+    <!-- top bar -->
+    <string name="top_bar_remote_controls">远程控制</string>
+    <string name="top_bar_remote_devices">设备列表</string>
+    <string name="top_bar_none">这是一个标题</string>
+    <string name="top_bar_menu_add_device">添加设备</string>
 </resources>
