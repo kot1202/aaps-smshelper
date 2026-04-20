@@ -1,6 +1,5 @@
 package t.apps.aapssmshelper.ui.compose.commands
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -24,14 +23,13 @@ import t.apps.aapssmshelper.domain.Command
 
 @Composable
 fun CommandsScreen(
+    onClickCommand: (Command) -> Unit = {},
     viewModel: CommandsViewModel = hiltViewModel()
 ) {
     val commands by viewModel.commands.collectAsState()
     CommandsList(
         commands = commands,
-        onClick = { command ->
-            Log.d("Command", "click: $command")
-        }
+        onClick = onClickCommand
     )
 }
 

@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
-    kotlin("plugin.serialization") version "2.0.21"
+    alias(libs.plugins.jetbrains.kotlin.serialization)
 }
 
 android {
@@ -61,10 +61,8 @@ dependencies {
 
     // ================== Hilt ==================
     implementation(libs.hilt)
-    implementation("androidx.hilt:hilt-navigation-compose:1.3.0")
     ksp(libs.hilt.compiler)
-    val nav_version = "2.9.7"
-    implementation("androidx.navigation:navigation-compose:$nav_version")
+    implementation(libs.hilt.navigation.compose)
 
     // ================== room ==================
     implementation(libs.room.runtime)
@@ -75,6 +73,13 @@ dependencies {
     // ================== opt ==================
     implementation("com.github.bastiaanjansen:otp-java:2.1.0")
 
+    // ================== nav3 ==================
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.navigation3.runtime)
+//    implementation(libs.androidx.navigation3.lifecycle.viewmodel)
+//    implementation(libs.androidx.navigation3.material3.adaptive)
+    implementation(libs.kotlinx.serialization.core)
+
     // ================== serialization ==================
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+//    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 }

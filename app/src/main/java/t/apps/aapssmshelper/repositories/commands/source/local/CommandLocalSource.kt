@@ -6,7 +6,10 @@ import javax.inject.Singleton
 
 @Singleton
 class CommandLocalSource @Inject constructor() {
-    val commands: List<Command> = List(30) { mockCommand(it) }
+    val commands: List<Command> = List(30)
+    {
+        mockCommand(it)
+    }
 
     private fun mockCommand(index: Int): Command {
         return Command(

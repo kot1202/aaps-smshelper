@@ -1,6 +1,6 @@
 package t.apps.aapssmshelper.ui.compose
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -8,27 +8,28 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.ui.NavDisplay
 import t.apps.aapssmshelper.R
-import t.apps.aapssmshelper.domain.BottomNavigationItem
-import t.apps.aapssmshelper.domain.NavCommands
-import t.apps.aapssmshelper.domain.NavDevices
-import t.apps.aapssmshelper.domain.NavEditorDevice
-import t.apps.aapssmshelper.domain.navigationItems
+import t.apps.aapssmshelper.domain.AppBottomNavigation
+import t.apps.aapssmshelper.domain.AppRoute
+import t.apps.aapssmshelper.domain.appBottomNavigationItems
+import t.apps.aapssmshelper.domain.supportBack
+import t.apps.aapssmshelper.ui.compose.commands.CommandConsoleScreen
 import t.apps.aapssmshelper.ui.compose.commands.CommandsScreen
 import t.apps.aapssmshelper.ui.compose.devices.DeviceEditorScreen
 import t.apps.aapssmshelper.ui.compose.devices.DevicesScreen
@@ -36,55 +37,75 @@ import t.apps.aapssmshelper.ui.theme.AAPSSMSHelperTheme
 
 @Composable
 fun AapsSmsHelperApp(
-    navController: NavHostController = rememberNavController(),
 ) {
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = navBackStackEntry?.destination
-    val currentRoute = when {
-        null == currentDestination -> null
-        currentDestination.hasRoute(NavCommands::class) -> NavCommands
-        currentDestination.hasRoute(NavDevices::class) -> NavDevices
-        else -> null
+    // 堆栈
+    val devicesBackStack = remember { NavBackStack<AppRoute>(AppRoute.Devices) }
+    val commandsBackStack = remember { NavBackStack<AppRoute>(AppRoute.Commands) }
+
+    // 当前底部导航
+    var currentBottomNavigation by remember { mutableStateOf(AppBottomNavigation.Commands) }
+    val currentBackStack = when (currentBottomNavigation) {
+        AppBottomNavigation.Commands -> commandsBackStack
+        AppBottomNavigation.Devices -> devicesBackStack
     }
 
-    Column {
-        if (null != currentRoute) {
-            AppTopBar(
-                current = currentRoute,
-                onAddDevice = {
-                    navController.navigate(NavEditorDevice())
-                }
-            )
-        }
+    // 当前路由
+    val currentRoute = currentBackStack.lastOrNull()
 
-        NavHost(
-            navController = navController,
-            startDestination = NavCommands,
-            modifier = Modifier.weight(1f)
-        ) {
-            composable<NavCommands> { CommandsScreen() }
-            composable<NavDevices> { DevicesScreen() }
-            composable<NavEditorDevice> {
-                DeviceEditorScreen()
+    Scaffold(
+        topBar = {
+            if (null != currentRoute) {
+                AppTopBar(
+                    current = currentRoute,
+                    onAddDevice = {
+                        currentBackStack.add(AppRoute.DeviceEditor())
+                    },
+                    onBack = {
+                        currentBackStack.removeLastOrNull()
+                    },
+                )
             }
-        }
-
-        if (null != currentRoute) {
-            AppBottomBar(
-                isSelected = { item ->
-                    item.route == currentRoute
-                },
-                onClick = { item ->
-                    navController.navigate(item.route) {
-                        popUpTo(navController.graph.startDestinationId) {
-                            saveState = true
-                        }
-                        launchSingleTop = true
-                        restoreState = true
+        },
+        bottomBar = {
+            if (currentBackStack.size == 1) {
+                AppBottomBar(
+                    isSelected = {
+                        currentBottomNavigation == it
+                    },
+                    onClick = {
+                        currentBottomNavigation = it
                     }
+                )
+            }
+        },
+    ) { innerPadding ->
+        NavDisplay(
+            modifier = Modifier.padding(innerPadding),
+            backStack = currentBackStack,
+            onBack = {
+                currentBackStack.removeLastOrNull()
+            },
+            entryProvider = entryProvider {
+                entry<AppRoute.Commands> {
+                    CommandsScreen(
+                        onClickCommand = {
+                            currentBackStack.add(AppRoute.CommandConsole(it))
+                        }
+                    )
                 }
-            )
-        }
+                entry<AppRoute.CommandConsole> {
+                    CommandConsoleScreen(
+                        command = it.command
+                    )
+                }
+                entry<AppRoute.Devices> {
+                    DevicesScreen()
+                }
+                entry<AppRoute.DeviceEditor> {
+                    DeviceEditorScreen()
+                }
+            }
+        )
     }
 }
 
@@ -92,32 +113,44 @@ fun AapsSmsHelperApp(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AppTopBar(
-    current: Any = NavDevices,
+    current: AppRoute = AppRoute.Devices,
     onAddDevice: () -> Unit = {},
+    onBack: () -> Unit = {},
 ) {
-    val titleRes = when (current) {
-        is NavCommands -> R.string.top_bar_remote_controls
-        is NavDevices -> R.string.top_bar_remote_devices
-        else -> throw IllegalArgumentException("unknown route")
-    }
-
     CenterAlignedTopAppBar(
+        navigationIcon = {
+            if (supportBack.contains(current::class)) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_back),
+                        contentDescription = ""
+                    )
+                }
+            }
+        },
         title = {
             Text(
-                text = stringResource(id = titleRes),
+                text = stringResource(
+                    id = when (current) {
+                        AppRoute.Commands -> R.string.top_bar_title_remote_controls
+                        is AppRoute.CommandConsole -> R.string.top_bar_title_command_console
+                        AppRoute.Devices -> R.string.top_bar_title_devices
+                        is AppRoute.DeviceEditor -> R.string.top_bar_title_device_editor
+                    }
+                ),
                 fontSize = 24.sp
             )
         },
         actions = {
-            if (current is NavDevices) {
+            if (current == AppRoute.Devices) {
                 IconButton(onClick = onAddDevice) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_added),
-                        contentDescription = stringResource(id = R.string.top_bar_menu_add_device)
+                        contentDescription = stringResource(id = R.string.top_bar_title_device_editor)
                     )
                 }
             }
-        }
+        },
     )
 }
 
@@ -133,28 +166,27 @@ private fun PreviewAppTopBar() {
 
 @Composable
 private fun AppBottomBar(
-    isSelected: (BottomNavigationItem) -> Boolean,
-    onClick: (BottomNavigationItem) -> Unit,
-    items: List<BottomNavigationItem> = navigationItems,
+    isSelected: (AppBottomNavigation) -> Boolean = { false },
+    onClick: (AppBottomNavigation) -> Unit = {},
 ) {
     NavigationBar {
-        items.forEach { item ->
+        appBottomNavigationItems.forEach { item ->
             NavigationBarItem(
                 icon = {
                     Icon(
                         painter = painterResource(id = item.icon),
-                        contentDescription = stringResource(item.name),
+                        contentDescription = stringResource(item.title),
                         modifier = Modifier.size(24.dp)
                     )
                 },
                 label = {
                     Text(
-                        text = stringResource(item.name),
+                        text = stringResource(item.title),
                         fontSize = 16.sp
                     )
                 },
-                selected = isSelected(item),
-                onClick = { onClick(item) }
+                selected = isSelected(item.navigation),
+                onClick = { onClick(item.navigation) }
             )
         }
     }
