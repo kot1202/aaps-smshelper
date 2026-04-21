@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,13 +37,13 @@ fun DevicesScreen(
     viewModel: DevicesViewModel = hiltViewModel()
 ) {
     val devices by viewModel.devices.collectAsState()
-    DeviceList(items = devices)
+    DevicesContent(items = devices)
 }
 
 // ======================================= 设备列表 =======================================
 
 @Composable
-internal fun DeviceList(
+internal fun DevicesContent(
     modifier: Modifier = Modifier,
     items: List<Device> = emptyList()
 ) {
@@ -64,13 +66,20 @@ internal fun DeviceList(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Preview
-internal fun PreviewDeviceList() {
+@Preview(
+    showBackground = true,
+    showSystemUi = true,
+)
+internal fun PreviewDevicesContent() {
     AAPSSMSHelperTheme() {
-        DeviceList(
-            items = List(10) { mockDevice(it.toString()) },
-        )
+        Column {
+            CenterAlignedTopAppBar(title = { Text(text = "设备列表") })
+            DevicesContent(
+                items = List(10) { mockDevice(it.toString()) },
+            )
+        }
     }
 }
 
@@ -109,7 +118,7 @@ internal fun DeviceItem(
                         fontSize = 16.sp
                     )
                     Text(
-                        text ="(${item.pin})",
+                        text = "(${item.pin})",
                         fontSize = 16.sp,
                         color = Color.Green
                     )

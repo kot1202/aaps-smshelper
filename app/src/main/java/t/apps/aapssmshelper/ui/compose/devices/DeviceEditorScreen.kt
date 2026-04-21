@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -29,8 +30,34 @@ fun DeviceEditorScreen(
     val phoneNumber by viewModel.phoneNumber.collectAsState()
     val pin by viewModel.pin.collectAsState()
 
+    DeviceEditorContent(
+        modifier = Modifier,
+        deviceName = deviceName,
+        onDeviceNameChanged = viewModel::updateDeviceName,
+        phoneNumber = phoneNumber,
+        onPhoneNumberChanged = viewModel::updatePhoneNumber,
+        pin = pin,
+        onPinChanged = viewModel::updatePin,
+        onSave = {
+            viewModel.save()
+            onBack()
+        }
+    )
+}
+
+@Composable
+private fun DeviceEditorContent(
+    modifier: Modifier = Modifier,
+    deviceName: String = "设备名字",
+    onDeviceNameChanged: (String) -> Unit = {},
+    phoneNumber: String = "13112345678",
+    onPhoneNumberChanged: (String) -> Unit = {},
+    pin: String = "1234",
+    onPinChanged: (String) -> Unit = {},
+    onSave: () -> Unit = {}
+) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(16.dp)
     ) {
@@ -38,9 +65,7 @@ fun DeviceEditorScreen(
             title = "设备名称",
             hint = "请输入设备名称",
             value = deviceName,
-            onValueChange = {
-                viewModel.updateDeviceName(it)
-            }
+            onValueChange = onDeviceNameChanged
         )
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -48,9 +73,7 @@ fun DeviceEditorScreen(
             title = "手机号",
             hint = "请输入手机号",
             value = phoneNumber,
-            onValueChange = {
-                viewModel.updatePhoneNumber(it)
-            },
+            onValueChange = onPhoneNumberChanged,
             keyOptions = KeyboardOptions.Default.copy(
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone
             )
@@ -61,9 +84,7 @@ fun DeviceEditorScreen(
             title = "PIN",
             hint = "请输入PIN",
             value = pin,
-            onValueChange = {
-                viewModel.updatePin(it)
-            },
+            onValueChange = onPinChanged,
             keyOptions = KeyboardOptions.Default.copy(
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
             )
@@ -71,24 +92,28 @@ fun DeviceEditorScreen(
 
         Spacer(modifier = Modifier.weight(1.0f))
 
-        Button(modifier = Modifier.fillMaxWidth(), onClick = {
-            viewModel.save()
-            onBack()
-        }) {
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = onSave
+        ) {
             Text(text = "保存")
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Preview(
     showBackground = true,
     showSystemUi = true,
     device = "spec:width=411dp,height=891dp,dpi=160"
 )
-private fun DeviceEditorScreenPreview() {
+private fun PreviewDeviceEditorContent() {
     AAPSSMSHelperTheme() {
-        DeviceEditorScreen()
+        Column {
+            CenterAlignedTopAppBar(title = { Text(text = "设备编辑") })
+            DeviceEditorContent()
+        }
     }
 }
 
@@ -122,6 +147,6 @@ private fun CommonEditor(
 @Preview(
     showBackground = true,
 )
-private fun CommonEditorPreview() {
+private fun PreviewCommonEditor() {
     CommonEditor()
 }
