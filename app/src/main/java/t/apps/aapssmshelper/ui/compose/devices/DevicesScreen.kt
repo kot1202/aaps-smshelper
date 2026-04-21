@@ -10,12 +10,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,8 +26,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import kotlinx.coroutines.delay
 import t.apps.aapssmshelper.domain.Device
 import t.apps.aapssmshelper.ui.theme.AAPSSMSHelperTheme
+import t.apps.aapssmshelper.ui.widget.CircularSolidProgress
 
 @Composable
 fun DevicesScreen(
@@ -41,9 +46,21 @@ internal fun DeviceList(
     modifier: Modifier = Modifier,
     items: List<Device> = emptyList()
 ) {
+    var progress by remember { mutableFloatStateOf(getProgress()) }
+    LaunchedEffect("progress") {
+        while (true) {
+            val current = getProgress()
+            progress = current
+            delay(100)
+        }
+    }
+
     LazyColumn(modifier = modifier) {
         items(items) { item ->
-            DeviceItem(item = item)
+            DeviceItem(
+                item = item,
+                progress = progress
+            )
         }
     }
 }
@@ -63,7 +80,7 @@ internal fun PreviewDeviceList() {
 @Composable
 internal fun DeviceItem(
     modifier: Modifier = Modifier,
-    currentProgress: Float = 0.5f,
+    progress: Float = 0.5f,
     item: Device = Device(),
 ) {
     Column {
@@ -84,18 +101,15 @@ internal fun DeviceItem(
                 )
             }
 
-            CircularProgressIndicator(
-                progress = { currentProgress },
+            CircularSolidProgress(
+                progress = progress,
                 modifier = Modifier
                     .width(42.dp)
+                    .height(42.dp)
                     .align(Alignment.CenterEnd),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                strokeWidth = 6.dp,
-                gapSize = 0.dp,
+                progressColor = MaterialTheme.colorScheme.primary,
+                backgroundColor = MaterialTheme.colorScheme.surfaceVariant,
             )
-
-
         }
 
         Spacer(
@@ -122,4 +136,8 @@ private fun mockDevice(index: String = ""): Device {
         name = "设备 $index",
         phone = "13112345678"
     )
+}
+
+private fun getProgress(): Float {
+    return (System.currentTimeMillis() % 30000).toFloat() / 30000f
 }
