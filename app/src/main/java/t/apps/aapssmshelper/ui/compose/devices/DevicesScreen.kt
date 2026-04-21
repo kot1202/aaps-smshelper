@@ -79,7 +79,7 @@ internal fun DeviceItem(
                     fontSize = 32.sp
                 )
                 Text(
-                    text = item.code,
+                    text = item.phone,
                     fontSize = 16.sp
                 )
             }
@@ -120,6 +120,6 @@ internal fun PreviewDeviceItem() {
 private fun mockDevice(index: String = ""): Device {
     return Device(
         name = "设备 $index",
-        code = "123456"
+        phone = "13112345678"
     )
 }

@@ -23,14 +23,17 @@ internal class DeviceRepositoryImpl(
     private fun Device.asDeviceEntity(): DeviceEntity {
         return DeviceEntity(
             name = name,
-            secret = code,
+            phone = phone,
+            pin = pin,
+            secret = "",
         )
     }
 
     private fun DeviceEntity.asRemoteDevice(): Device {
         return Device(
             name = name,
-            code = secret,
+            phone = phone,
+            pin = pin,
         )
     }
 }
