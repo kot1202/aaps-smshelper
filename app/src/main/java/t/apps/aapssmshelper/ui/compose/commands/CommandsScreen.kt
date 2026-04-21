@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -20,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import t.apps.aapssmshelper.domain.Command
+import t.apps.aapssmshelper.ui.theme.AAPSSMSHelperTheme
 
 @Composable
 fun CommandsScreen(
@@ -27,7 +30,7 @@ fun CommandsScreen(
     viewModel: CommandsViewModel = hiltViewModel()
 ) {
     val commands by viewModel.commands.collectAsState()
-    CommandsList(
+    CommandsContent(
         commands = commands,
         onClick = onClickCommand
     )
@@ -36,7 +39,7 @@ fun CommandsScreen(
 // ======================================= 命令列表 =======================================
 
 @Composable
-private fun CommandsList(
+private fun CommandsContent(
     modifier: Modifier = Modifier,
     commands: List<Command>,
     onClick: (Command) -> Unit = {}
@@ -48,12 +51,22 @@ private fun CommandsList(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Preview
-private fun CommandsListPreview() {
-    CommandsList(
-        commands = List(4) { mockCommand(it.toString()) }
-    )
+@Preview(
+    showBackground = true,
+    showSystemUi = true,
+    device = "spec:width=411dp,height=891dp,dpi=160"
+)
+private fun PreviewCommandsContent() {
+    AAPSSMSHelperTheme() {
+        Column {
+            CenterAlignedTopAppBar(title = { Text(text = "命令列表") })
+            CommandsContent(
+                commands = List(4) { mockCommand(it.toString()) }
+            )
+        }
+    }
 }
 
 // ======================================= 命令条目 =======================================
@@ -94,7 +107,7 @@ private fun CommandItem(
 
 @Composable
 @Preview
-private fun CommandItemPreview() {
+private fun PreviewCommandItem() {
     CommandItem(
         command = mockCommand()
     )
