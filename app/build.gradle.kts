@@ -76,7 +76,7 @@ dependencies {
     // ================== nav3 ==================
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.navigation3.runtime)
-//    implementation(libs.androidx.navigation3.lifecycle.viewmodel)
+    implementation(libs.androidx.navigation3.lifecycle.viewmodel)
 //    implementation(libs.androidx.navigation3.material3.adaptive)
     implementation(libs.kotlinx.serialization.core)
 

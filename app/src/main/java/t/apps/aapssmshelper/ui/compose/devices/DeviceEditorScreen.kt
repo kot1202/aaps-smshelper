@@ -22,9 +22,9 @@ import t.apps.aapssmshelper.ui.theme.AAPSSMSHelperTheme
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DeviceEditorScreen(
-    viewModel: DeviceEditorViewModel = hiltViewModel()
+    viewModel: DeviceEditorViewModel = hiltViewModel(),
+    onBack: () -> Unit = {},
 ) {
-
     val deviceName by viewModel.deviceName.collectAsState()
     val phoneNumber by viewModel.phoneNumber.collectAsState()
     val pin by viewModel.pin.collectAsState()
@@ -73,6 +73,7 @@ fun DeviceEditorScreen(
 
         Button(modifier = Modifier.fillMaxWidth(), onClick = {
             viewModel.save()
+            onBack()
         }) {
             Text(text = "保存")
         }
