@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "t.apps.aapssmshelper"
+    namespace = "diy.aaps.app.smshelper"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
