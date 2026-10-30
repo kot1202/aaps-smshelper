@@ -25,3 +25,4 @@ dependencyResolutionManagement {
 rootProject.name = "AAPS SMS Helper"
 include(":app")
 include(":repositories")
+include(":tool")

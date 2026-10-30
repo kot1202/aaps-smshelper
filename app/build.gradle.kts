@@ -7,10 +7,10 @@ plugins {
 }
 
 android {
-    namespace = "diy.aaps.app.smshelper"
+    namespace = "diy.apps.smshelper"
 
     defaultConfig {
-        applicationId = "t.apps.aapssmshelper"
+        applicationId = "diy.apps.smshelper"
     }
     buildFeatures {
         compose = true
@@ -18,6 +18,10 @@ android {
 }
 
 dependencies {
+    // ================== 依赖的模块 ==================
+    implementation(project(":tool"))
+    implementation(project(":repositories"))
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
@@ -57,4 +61,5 @@ dependencies {
 
     // ================== serialization ==================
 //    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+
 }

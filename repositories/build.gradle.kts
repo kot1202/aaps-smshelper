@@ -9,6 +9,9 @@ android {
 }
 
 dependencies {
+    // ================== 依赖的模块 ==================
+    implementation(project(":tool"))
+
     // ================== Hilt ==================
     implementation(libs.hilt)
     ksp(libs.hilt.compiler)
