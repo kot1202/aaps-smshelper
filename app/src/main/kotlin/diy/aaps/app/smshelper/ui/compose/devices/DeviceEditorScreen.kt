@@ -25,7 +25,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import t.apps.aapssmshelper.R
+import diy.aaps.app.smshelper.R
 import diy.aaps.app.smshelper.ui.theme.AAPSSMSHelperTheme
 
 @OptIn(ExperimentalMaterial3Api::class)

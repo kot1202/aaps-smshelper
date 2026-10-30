@@ -1,6 +1,6 @@
 package diy.aaps.app.smshelper.domain
 
-import t.apps.aapssmshelper.R
+import diy.aaps.app.smshelper.R
 import diy.aaps.app.smshelper.domain.AppRoute.CommandConsole
 import diy.aaps.app.smshelper.domain.AppRoute.DeviceEditor
 import kotlin.reflect.KClass

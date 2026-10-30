@@ -26,7 +26,7 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import t.apps.aapssmshelper.R
+import diy.aaps.app.smshelper.R
 import diy.aaps.app.smshelper.domain.AppBottomNavigation
 import diy.aaps.app.smshelper.domain.AppRoute
 import diy.aaps.app.smshelper.domain.appBottomNavigationItems
