@@ -26,7 +26,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import diy.apps.smshelper.R
-import diy.apps.smshelper.ui.theme.AAPSSMSHelperTheme
+import diy.apps.smshelper.ui.theme.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -153,7 +153,7 @@ private fun DeviceEditorContent(
     device = "spec:width=411dp,height=891dp,dpi=160"
 )
 private fun PreviewDeviceEditorContent() {
-    AAPSSMSHelperTheme() {
+    AppTheme() {
         Column {
             CenterAlignedTopAppBar(title = { Text(text = "设备编辑") })
             DeviceEditorContent()

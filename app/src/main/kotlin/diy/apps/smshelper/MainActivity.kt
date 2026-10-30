@@ -5,7 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dagger.hilt.android.AndroidEntryPoint
-import diy.apps.smshelper.compose.AapsSmsHelperApp
+import diy.apps.smshelper.compose.AppEntry
+import diy.apps.smshelper.ui.theme.AppTheme
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -13,8 +14,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            _root_ide_package_.diy.apps.smshelper.ui.theme.AAPSSMSHelperTheme {
-                AapsSmsHelperApp()
+            AppTheme {
+                AppEntry()
             }
         }
     }

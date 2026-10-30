@@ -7,7 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import diy.apps.smshelper.domain.Command
-import diy.apps.smshelper.ui.theme.AAPSSMSHelperTheme
+import diy.apps.smshelper.ui.theme.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,7 +30,7 @@ private fun CommandConsoleContent() {
     device = "spec:width=411dp,height=891dp,dpi=160"
 )
 private fun PreviewCommandConsoleContent() {
-    AAPSSMSHelperTheme {
+    AppTheme {
         Column {
             CenterAlignedTopAppBar(title = { Text(text = "命令控制台") })
             CommandConsoleContent()

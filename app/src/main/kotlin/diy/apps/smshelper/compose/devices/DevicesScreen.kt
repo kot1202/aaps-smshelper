@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import diy.apps.smshelper.domain.Device
-import diy.apps.smshelper.ui.theme.AAPSSMSHelperTheme
+import diy.apps.smshelper.ui.theme.AppTheme
 import diy.apps.smshelper.ui.widget.CircularSolidProgress
 import kotlinx.coroutines.delay
 
@@ -73,7 +73,7 @@ internal fun DevicesContent(
     showSystemUi = true,
 )
 internal fun PreviewDevicesContent() {
-    AAPSSMSHelperTheme() {
+    AppTheme() {
         Column {
             CenterAlignedTopAppBar(title = { Text(text = "设备列表") })
             DevicesContent(
@@ -143,7 +143,7 @@ internal fun DeviceItem(
 @Composable
 @Preview
 internal fun PreviewDeviceItem() {
-    AAPSSMSHelperTheme() {
+    AppTheme() {
         DeviceItem(
             item = mockDevice()
         )

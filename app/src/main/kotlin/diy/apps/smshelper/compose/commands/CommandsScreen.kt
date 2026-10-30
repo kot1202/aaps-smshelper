@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import diy.apps.smshelper.domain.Command
-import diy.apps.smshelper.ui.theme.AAPSSMSHelperTheme
+import diy.apps.smshelper.ui.theme.AppTheme
 
 @Composable
 fun CommandsScreen(
@@ -53,7 +53,7 @@ private fun CommandsContent(
     device = "spec:width=411dp,height=891dp,dpi=160"
 )
 private fun PreviewCommandsContent() {
-    AAPSSMSHelperTheme() {
+    AppTheme() {
         Column {
             CenterAlignedTopAppBar(title = { Text(text = "命令列表") })
             CommandsContent(
