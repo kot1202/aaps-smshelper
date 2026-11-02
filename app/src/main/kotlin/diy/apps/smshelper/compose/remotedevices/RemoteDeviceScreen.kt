@@ -8,7 +8,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,16 +40,62 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun RemoteDeviceScreen(
-    viewModel: RemoteDeviceViewModel = hiltViewModel()
+    onEditor: (RemoteDevice?) -> Unit,
+    viewModel: RemoteDeviceViewModel = hiltViewModel(),
 ) {
-    val items = viewModel.items.collectAsState(initial = emptyList())
+    val items = viewModel.items.collectAsState()
 
-    Scaffold { innerPadding ->
+
+    // TODO 连续点击两次返回按键则返回
+
+    RemoteDeviceContent(
+        items = items.value,
+        onEditor = onEditor,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RemoteDeviceContent(
+    items: List<RemoteDevice> = emptyList(),
+    onEditor: (RemoteDevice?) -> Unit = {}
+) {
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text(text = "远程设备") },
+                actions = {
+                    IconButton(onClick = {
+                        onEditor(null)
+                    }) {
+                        Icon(
+                            imageVector = Icons.Filled.Add,
+                            contentDescription = "Localized description"
+                        )
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
         RemoteDeviceList(
             modifier = Modifier.padding(innerPadding),
-            items = items.value,
+            items = items,
+        )
+    }
+}
 
-            )
+@Composable
+@Preview(
+    showBackground = true,
+    showSystemUi = true,
+    widthDp = 393,
+    heightDp = 851,
+)
+private fun PreviewRemoteDeviceContent() {
+    AppTheme {
+        RemoteDeviceContent(
+            items = mockRemoteDevices()
+        )
     }
 }
 
@@ -77,23 +129,13 @@ private fun RemoteDeviceList(
 @Composable
 @Preview(
     showBackground = true,
-    widthDp = 360,
-    heightDp = 640,
+    widthDp = 393,
+    heightDp = 851,
 )
 private fun PreviewRemoteDeviceList() {
     AppTheme {
         RemoteDeviceList(
-            items = List(10) { it ->
-                RemoteDevice(
-                    entity = RemoteDeviceEntity(
-                        id = it,
-                        name = "Test$it",
-                        phone = "1234567890",
-                        pin = "258",
-                        secret = "secret"
-                    )
-                )
-            }
+            items = mockRemoteDevices()
         )
     }
 }
@@ -150,21 +192,34 @@ private fun RemoteDeviceCard(
 private fun PreviewRemoteDeviceCard() {
     AppTheme {
         RemoteDeviceCard(
-            remoteDevice = RemoteDevice(
-                entity = RemoteDeviceEntity(
-                    id = 1,
-                    name = "Test",
-                    phone = "1234567890",
-                    pin = "258",
-                    secret = "secret"
-                )
-            )
+            remoteDevice = mockRemoteDevice()
         )
     }
 }
 
 
-
 private fun mathProgress(): Float {
     return (System.currentTimeMillis() % 30000).toFloat() / 30000f
 }
+
+private fun mockRemoteDevices() = List(10) {
+    RemoteDevice(
+        entity = RemoteDeviceEntity(
+            id = it,
+            name = "Test$it",
+            phone = "1234567890",
+            pin = "258",
+            secret = "secret"
+        )
+    )
+}
+
+private fun mockRemoteDevice() = RemoteDevice(
+    entity = RemoteDeviceEntity(
+        id = 1,
+        name = "Test",
+        phone = "1234567890",
+        pin = "258",
+        secret = "secret"
+    )
+)
