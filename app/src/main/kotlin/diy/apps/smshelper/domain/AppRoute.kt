@@ -1,12 +1,13 @@
 package diy.apps.smshelper.domain
 
+import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 /**
  * 远程设备列表
  * */
 @Serializable
-object NavRemoteDevices
+object NavRemoteDevices : NavKey
 
 /**
  * 远程设备编辑
@@ -16,8 +17,8 @@ object NavRemoteDevices
 @Serializable
 data class NavRemoteDeviceEditor(
     val id: Int?
-)
+) : NavKey
 
 @Serializable
-object NavQrScanner {
+object NavQrScanner : NavKey {
 }
