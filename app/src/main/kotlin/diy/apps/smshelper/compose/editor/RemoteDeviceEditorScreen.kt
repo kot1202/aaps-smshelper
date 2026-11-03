@@ -20,6 +20,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,10 +30,39 @@ import diy.apps.smshelper.ui.theme.AppTheme
 
 @Composable
 fun RemoteDeviceEditorScreen(
+    editorViewModel: RemoteDeviceEditorViewModel,
     onBack: () -> Unit,
 ) {
-    
+
+    val name = editorViewModel.name.collectAsState()
+    val phone = editorViewModel.phone.collectAsState()
+    val pin = editorViewModel.pin.collectAsState()
+    val secret = editorViewModel.secret.collectAsState()
+    val nameError = editorViewModel.nameError.collectAsState()
+    val phoneError = editorViewModel.phoneError.collectAsState()
+    val pinError = editorViewModel.pinError.collectAsState()
+    val secretError = editorViewModel.secretError.collectAsState()
+    val canSaved = editorViewModel.canSaved.collectAsState()
+
     RemoteDeviceEditorContent(
+        name = name.value,
+        phone = phone.value,
+        pin = pin.value,
+        secret = secret.value,
+        canSaved = canSaved.value,
+        nameError = nameError.value,
+        phoneError = phoneError.value,
+        pinError = pinError.value,
+        secretError = secretError.value,
+        onNameChanged = { editorViewModel.inputName(it) },
+        onPhoneChanged = { editorViewModel.inputPhone(it) },
+        onPinChanged = { editorViewModel.inputPin(it) },
+        onSecretChanged = { editorViewModel.inputSecret(it) },
+        onSave = {
+            editorViewModel.save()
+            // 需要清理吗？
+            onBack()
+        },
         onBack = onBack,
     )
 }
@@ -40,12 +70,26 @@ fun RemoteDeviceEditorScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RemoteDeviceEditorContent(
-    onBack: () -> Unit = {}
+    name: String,
+    phone: String,
+    pin: String,
+    secret: String,
+    canSaved: Boolean,
+    nameError: Boolean,
+    phoneError: Boolean,
+    pinError: Boolean,
+    secretError: Boolean,
+    onNameChanged: (String) -> Unit,
+    onPhoneChanged: (String) -> Unit,
+    onPinChanged: (String) -> Unit,
+    onSecretChanged: (String) -> Unit,
+    onBack: () -> Unit,
+    onSave: () -> Unit,
 ) {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(text = "远程设备编辑") },
+                title = { Text(text = "编辑设备") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -56,8 +100,8 @@ private fun RemoteDeviceEditorContent(
                 },
                 actions = {
                     IconButton(
-                        onClick = onBack,
-                        enabled = false
+                        onClick = onSave,
+                        enabled = canSaved
                     ) {
                         Icon(
                             imageVector = Icons.Default.Done,
@@ -73,7 +117,20 @@ private fun RemoteDeviceEditorContent(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            RemoteDeviceEditor()
+            RemoteDeviceEditor(
+                name = name,
+                phone = phone,
+                pin = pin,
+                secret = secret,
+                nameError = nameError,
+                phoneError = phoneError,
+                pinError = pinError,
+                secretError = secretError,
+                onNameChanged = onNameChanged,
+                onPhoneChanged = onPhoneChanged,
+                onPinChanged = onPinChanged,
+                onSecretChanged = onSecretChanged,
+            )
         }
     }
 }
@@ -82,13 +139,42 @@ private fun RemoteDeviceEditorContent(
 @Preview
 private fun PreviewRemoteDeviceEditorContent() {
     AppTheme {
-        RemoteDeviceEditorContent()
+        RemoteDeviceEditorContent(
+            name = "Test",
+            phone = "1234567890",
+            pin = "258",
+            secret = "secret",
+            nameError = true,
+            phoneError = true,
+            pinError = true,
+            secretError = true,
+            canSaved = true,
+            onNameChanged = {},
+            onPhoneChanged = {},
+            onPinChanged = {},
+            onSecretChanged = {},
+            onBack = {},
+            onSave = {}
+        )
     }
 }
 
 // ============================== 编辑器
 @Composable
-private fun RemoteDeviceEditor() {
+private fun RemoteDeviceEditor(
+    name: String,
+    phone: String,
+    pin: String,
+    secret: String,
+    nameError: Boolean,
+    phoneError: Boolean,
+    pinError: Boolean,
+    secretError: Boolean,
+    onNameChanged: (String) -> Unit,
+    onPhoneChanged: (String) -> Unit,
+    onPinChanged: (String) -> Unit,
+    onSecretChanged: (String) -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -97,36 +183,30 @@ private fun RemoteDeviceEditor() {
     ) {
         EditText(
             title = "设备名称",
-            value = ""
-        ) {
-
-        }
-
-        Spacer(
-            modifier = Modifier.padding(vertical = 8.dp)
+            value = name,
+            error = nameError,
+            onValueChange = onNameChanged
         )
+
+        Spacer(modifier = Modifier.padding(vertical = 8.dp))
 
         EditText(
             title = "手机号码",
-            value = ""
-        ) {
-
-        }
-
-        Spacer(
-            modifier = Modifier.padding(vertical = 8.dp)
+            value = phone,
+            error = phoneError,
+            onValueChange = onPhoneChanged
         )
+
+        Spacer(modifier = Modifier.padding(vertical = 8.dp))
 
         EditText(
             title = "PIN",
-            value = ""
-        ) {
-
-        }
-
-        Spacer(
-            modifier = Modifier.padding(vertical = 8.dp)
+            value = pin,
+            error = pinError,
+            onValueChange = onPinChanged
         )
+
+        Spacer(modifier = Modifier.padding(vertical = 8.dp))
 
         Row(
             modifier = Modifier
@@ -136,8 +216,9 @@ private fun RemoteDeviceEditor() {
             TextField(
                 modifier = Modifier.weight(1.0f),
                 label = { Text("二维码") },
-                value = "",
-                onValueChange = {},
+                value = secret,
+                isError = secretError,
+                onValueChange = onSecretChanged,
             )
 
             IconButton(
@@ -162,7 +243,20 @@ private fun RemoteDeviceEditor() {
 )
 private fun PreviewRemoteDeviceEditor() {
     AppTheme() {
-        RemoteDeviceEditor()
+        RemoteDeviceEditor(
+            name = "Test",
+            phone = "1234567890",
+            pin = "258",
+            secret = "secret",
+            nameError = true,
+            phoneError = true,
+            pinError = true,
+            secretError = true,
+            onNameChanged = {},
+            onPhoneChanged = {},
+            onPinChanged = {},
+            onSecretChanged = {}
+        )
     }
 }
 
@@ -172,14 +266,15 @@ private fun EditText(
     modifier: Modifier = Modifier,
     title: String,
     value: String,
-    onValueChange: (String) -> Unit = {}
+    error: Boolean,
+    onValueChange: (String) -> Unit,
 ) {
     TextField(
         modifier = Modifier.fillMaxWidth(),
-        value = "",
-        onValueChange = {},
+        value = value,
+        onValueChange = onValueChange,
         singleLine = true,
-        isError = true,
+        isError = error,
         label = {
             Text(text = title)
         },
@@ -194,7 +289,9 @@ private fun PreviewEditText() {
     AppTheme() {
         EditText(
             title = "设备名称",
-            value = ""
+            value = "",
+            onValueChange = {},
+            error = true
         )
     }
 }

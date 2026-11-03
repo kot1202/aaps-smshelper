@@ -10,9 +10,14 @@ object NavRemoteDevices
 
 /**
  * 远程设备编辑
+ *
+ * @param id 编辑的设备id
  * */
 @Serializable
 data class NavRemoteDeviceEditor(
-    val deviceId: Int? = null
+    val id: Int?
 )
 
+@Serializable
+object NavQrScanner {
+}

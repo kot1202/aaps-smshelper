@@ -36,11 +36,13 @@ import diy.apps.smshelper.repositories.database.entites.RemoteDeviceEntity
 import diy.apps.smshelper.ui.theme.AppTheme
 import diy.apps.smshelper.ui.widget.CircularSolidProgress
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 
 @Composable
 fun RemoteDeviceScreen(
-    onEditor: (RemoteDevice?) -> Unit,
+    onAdd: () -> Unit,
+    onEdit: (Int) -> Unit,
     viewModel: RemoteDeviceViewModel = hiltViewModel(),
 ) {
     val items = viewModel.items.collectAsState()
@@ -50,24 +52,30 @@ fun RemoteDeviceScreen(
 
     RemoteDeviceContent(
         items = items.value,
-        onEditor = onEditor,
+        onAdd = onAdd,
+        onEdit = {
+            onEdit(it.entity.id)
+        },
+        onDelete = {
+            viewModel.delete(it)
+        }
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RemoteDeviceContent(
-    items: List<RemoteDevice> = emptyList(),
-    onEditor: (RemoteDevice?) -> Unit = {}
+    items: List<RemoteDevice>,
+    onAdd: () -> Unit,
+    onEdit: (RemoteDevice) -> Unit,
+    onDelete: (RemoteDevice) -> Unit
 ) {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text(text = "远程设备") },
                 actions = {
-                    IconButton(onClick = {
-                        onEditor(null)
-                    }) {
+                    IconButton(onClick = onAdd) {
                         Icon(
                             imageVector = Icons.Filled.Add,
                             contentDescription = "Localized description"
@@ -80,6 +88,7 @@ private fun RemoteDeviceContent(
         RemoteDeviceList(
             modifier = Modifier.padding(innerPadding),
             items = items,
+            onItemClick = onEdit
         )
     }
 }
@@ -94,7 +103,10 @@ private fun RemoteDeviceContent(
 private fun PreviewRemoteDeviceContent() {
     AppTheme {
         RemoteDeviceContent(
-            items = mockRemoteDevices()
+            items = mockRemoteDevices(),
+            onAdd = {},
+            onEdit = {},
+            onDelete = {}
         )
     }
 }
@@ -103,15 +115,15 @@ private fun PreviewRemoteDeviceContent() {
 @Composable
 private fun RemoteDeviceList(
     modifier: Modifier = Modifier,
-    items: List<RemoteDevice> = emptyList(),
-    onItemClick: (RemoteDevice) -> Unit = {}
+    items: List<RemoteDevice>,
+    onItemClick: (RemoteDevice) -> Unit
 ) {
     var commonProgress by remember { mutableFloatStateOf(mathProgress()) }
     LaunchedEffect("common_progress") {
         while (true) {
             val current = mathProgress()
             commonProgress = current
-            delay(100)
+            delay(100.milliseconds)
         }
     }
 
@@ -135,7 +147,8 @@ private fun RemoteDeviceList(
 private fun PreviewRemoteDeviceList() {
     AppTheme {
         RemoteDeviceList(
-            items = mockRemoteDevices()
+            items = mockRemoteDevices(),
+            onItemClick = {}
         )
     }
 }
@@ -146,8 +159,8 @@ private fun PreviewRemoteDeviceList() {
 private fun RemoteDeviceCard(
     modifier: Modifier = Modifier,
     remoteDevice: RemoteDevice,
-    progress: Float = 0.5f,
-    onClickCard: (RemoteDevice) -> Unit = { }
+    progress: Float,
+    onClickCard: (RemoteDevice) -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -192,7 +205,9 @@ private fun RemoteDeviceCard(
 private fun PreviewRemoteDeviceCard() {
     AppTheme {
         RemoteDeviceCard(
-            remoteDevice = mockRemoteDevice()
+            remoteDevice = mockRemoteDevice(),
+            progress = mathProgress(),
+            onClickCard = {}
         )
     }
 }

@@ -6,7 +6,8 @@ import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun QrScannerScreen(
-    
+    onBack: () -> Unit = {},
+    onFinish: (String) -> Unit = {}
 ) {
     QrScannerContent()
 }

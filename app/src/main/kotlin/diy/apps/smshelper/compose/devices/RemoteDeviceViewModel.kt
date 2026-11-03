@@ -15,10 +15,13 @@ import javax.inject.Inject
 class RemoteDeviceViewModel @Inject constructor(
     private val remoteDeviceRepository: RemoteDeviceRepository
 ) : ViewModel() {
+    fun delete(device: RemoteDevice) {
+        remoteDeviceRepository.delete(device.entity)
+    }
 
     val items: StateFlow<List<RemoteDevice>> = remoteDeviceRepository.observeAll()
         .map {
-            it.map { remoteDeviceEntity -> RemoteDevice(remoteDeviceEntity) }
+            it.map { entity -> RemoteDevice(entity) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), emptyList())
 }

@@ -20,31 +20,7 @@ internal class RemoteDeviceRepositoryImpl @Inject constructor(
 
     override fun observeAll(): Flow<List<RemoteDeviceEntity>> {
         return flow {
-            emit(
-                listOf<RemoteDeviceEntity>(
-                    RemoteDeviceEntity(
-                        id = 1,
-                        name = "Test",
-                        phone = "1234567890",
-                        pin = "258",
-                        secret = "secret"
-                    ),
-                    RemoteDeviceEntity(
-                        id = 2,
-                        name = "Test2",
-                        phone = "1234567890",
-                        pin = "258",
-                        secret = "secret"
-                    ),
-                    RemoteDeviceEntity(
-                        id = 3,
-                        name = "Test3",
-                        phone = "1234567890",
-                        pin = "258",
-                        secret = "secret"
-                    )
-                )
-            )
+            emit(remoteDeviceDao.observeAll())
         }
     }
 
@@ -55,6 +31,16 @@ internal class RemoteDeviceRepositoryImpl @Inject constructor(
             } else {
                 remoteDeviceDao.update(entity)
             }
+        }
+    }
+
+    override suspend fun loadBy(id: Int): RemoteDeviceEntity? {
+        return remoteDeviceDao.queryBy(id)
+    }
+
+    override fun delete(entity: RemoteDeviceEntity) {
+        appCoroutineScopes.io.launch {
+            remoteDeviceDao.delete(entity)
         }
     }
 }
