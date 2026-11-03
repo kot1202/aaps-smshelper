@@ -2,6 +2,9 @@ package diy.apps.smshelper.domain
 
 import diy.apps.smshelper.repositories.database.entites.RemoteDeviceEntity
 
+/**
+ * 远程设备
+ * */
 class RemoteDevice(
     val entity: RemoteDeviceEntity
 ) {
