@@ -6,7 +6,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import diy.apps.smshelper.compose.editor.RemoteDeviceEditorScreen
-import diy.apps.smshelper.compose.remotedevices.RemoteDeviceScreen
+import diy.apps.smshelper.compose.devices.RemoteDeviceScreen
 import kotlinx.serialization.Serializable
 
 /**

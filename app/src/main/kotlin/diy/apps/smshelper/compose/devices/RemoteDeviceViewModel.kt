@@ -1,4 +1,4 @@
-package diy.apps.smshelper.compose.remotedevices
+package diy.apps.smshelper.compose.devices
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

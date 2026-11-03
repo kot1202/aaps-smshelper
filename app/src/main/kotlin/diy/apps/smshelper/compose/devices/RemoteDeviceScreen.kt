@@ -1,4 +1,4 @@
-package diy.apps.smshelper.compose.remotedevices
+package diy.apps.smshelper.compose.devices
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
