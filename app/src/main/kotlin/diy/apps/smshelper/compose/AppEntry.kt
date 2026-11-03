@@ -1,12 +1,10 @@
 package diy.apps.smshelper.compose
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import diy.apps.smshelper.compose.devices.RemoteDeviceScreen
 import diy.apps.smshelper.compose.editor.RemoteDeviceEditorScreen
 import diy.apps.smshelper.compose.editor.RemoteDeviceEditorViewModel
@@ -19,46 +17,48 @@ import diy.apps.smshelper.domain.NavRemoteDevices
 fun AppEntry(
     editorViewModel: RemoteDeviceEditorViewModel = hiltViewModel()
 ) {
+    val backStack = rememberNavBackStack(NavRemoteDevices)
 
-    val navController = rememberNavController()
+    NavDisplay(
+        backStack = backStack,
+        onBack = {
+            backStack.removeLastOrNull()
+        },
+        entryProvider = entryProvider {
+            entry<NavRemoteDevices> {
+                RemoteDeviceScreen(
+                    onAdd = {
+                        backStack.add(NavRemoteDeviceEditor(null))
+                    },
+                    onEdit = {
+                        backStack.add(NavRemoteDeviceEditor(it))
+                    }
+                )
+            }
+            entry<NavRemoteDeviceEditor> {
+                editorViewModel.editBy(it.id)
+                RemoteDeviceEditorScreen(
+                    editorViewModel = editorViewModel,
+                    onSaved = {
+                        backStack.removeLastOrNull()
+                    },
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
 
-    NavHost(
-        modifier = Modifier,
-        navController = navController,
-        startDestination = NavRemoteDevices
-    ) {
-        composable<NavRemoteDevices> {
-            RemoteDeviceScreen(
-                onAdd = {
-                    navController.navigate(NavRemoteDeviceEditor(null))
-                },
-                onEdit = {
-                    navController.navigate(NavRemoteDeviceEditor(it))
-                }
-            )
+            entry<NavQrScanner> {
+                QrScannerScreen(
+                    onBack = {
+
+                    },
+                    onFinish = {
+
+                    }
+                )
+            }
         }
-
-        composable<NavRemoteDeviceEditor> {
-            val navRemoteDeviceEditor = it.toRoute<NavRemoteDeviceEditor>()
-            editorViewModel.editBy(navRemoteDeviceEditor.id)
-            RemoteDeviceEditorScreen(
-                editorViewModel = editorViewModel,
-                onBack = {
-                    navController.popBackStack()
-                }
-            )
-        }
-
-        composable<NavQrScanner> {
-            QrScannerScreen(
-                onBack = {
-                    navController.popBackStack()
-                },
-                onFinish = {
-                    navController.popBackStack()
-                }
-            )
-        }
-    }
+    )
 }
 

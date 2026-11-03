@@ -31,6 +31,7 @@ import diy.apps.smshelper.ui.theme.AppTheme
 @Composable
 fun RemoteDeviceEditorScreen(
     editorViewModel: RemoteDeviceEditorViewModel,
+    onSaved: () -> Unit,
     onBack: () -> Unit,
 ) {
 
@@ -61,7 +62,7 @@ fun RemoteDeviceEditorScreen(
         onSave = {
             editorViewModel.save()
             // 需要清理吗？
-            onBack()
+            onSaved()
         },
         onBack = onBack,
     )
