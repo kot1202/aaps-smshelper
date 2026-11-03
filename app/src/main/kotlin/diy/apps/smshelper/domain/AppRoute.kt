@@ -1,14 +1,18 @@
 package diy.apps.smshelper.domain
 
-import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
 
-sealed interface AppRoute : NavKey {
-    object Commands : AppRoute
-    class CommandConsole(
-        val command: Command
-    ) : AppRoute
+/**
+ * 远程设备列表
+ * */
+@Serializable
+object NavRemoteDevices
 
-    object Devices : AppRoute
-    class DeviceEditor : AppRoute
-}
+/**
+ * 远程设备编辑
+ * */
+@Serializable
+data class NavRemoteDeviceEditor(
+    val deviceId: Int? = null
+)
 
