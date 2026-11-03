@@ -2,10 +2,12 @@ package diy.apps.smshelper.compose.editor
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -19,16 +21,19 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import diy.apps.smshelper.R
 import diy.apps.smshelper.ui.theme.AppTheme
 
 @Composable
 fun RemoteDeviceEditorScreen(
-    onBack: () -> Unit
+    onBack: () -> Unit,
 ) {
+    
     RemoteDeviceEditorContent(
-        onBack = onBack
+        onBack = onBack,
     )
 }
 
@@ -97,12 +102,20 @@ private fun RemoteDeviceEditor() {
 
         }
 
+        Spacer(
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
+
         EditText(
             title = "手机号码",
             value = ""
         ) {
 
         }
+
+        Spacer(
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
 
         EditText(
             title = "PIN",
@@ -111,11 +124,35 @@ private fun RemoteDeviceEditor() {
 
         }
 
-        Text(text = "二维码")
-        TextField(
-            value = "",
-            onValueChange = {}
+        Spacer(
+            modifier = Modifier.padding(vertical = 8.dp)
         )
+
+        Row(
+            modifier = Modifier
+                .wrapContentHeight()
+                .fillMaxWidth()
+        ) {
+            TextField(
+                modifier = Modifier.weight(1.0f),
+                label = { Text("二维码") },
+                value = "",
+                onValueChange = {},
+            )
+
+            IconButton(
+                modifier = Modifier
+                    .size(54.dp),
+                onClick = {
+                    // TODO 弹出扫描二维码界面。
+                }
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_qr_scan),
+                    contentDescription = "扫码",
+                )
+            }
+        }
     }
 }
 
@@ -144,7 +181,7 @@ private fun EditText(
         singleLine = true,
         isError = true,
         label = {
-            Text(text = "设备名称")
+            Text(text = title)
         },
     )
 }

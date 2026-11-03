@@ -9,10 +9,15 @@ import diy.apps.smshelper.compose.editor.RemoteDeviceEditorScreen
 import diy.apps.smshelper.compose.remotedevices.RemoteDeviceScreen
 import kotlinx.serialization.Serializable
 
-
+/**
+ * 远程设备列表
+ * */
 @Serializable
 object NavRemoteDevices
 
+/**
+ * 远程设备编辑
+ * */
 @Serializable
 data class NavRemoteDeviceEditor(
     val deviceId: Int? = null
