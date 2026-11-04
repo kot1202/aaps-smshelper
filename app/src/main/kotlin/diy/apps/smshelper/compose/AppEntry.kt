@@ -23,11 +23,16 @@ fun AppEntry(
 ) {
     val backStack = rememberNavBackStack(NavRemoteDevices)
 
+    /**
+     * 常规的退出栈
+     * */
+    fun backPressed() {
+        backStack.removeLastOrNull()
+    }
+
     NavDisplay(
         backStack = backStack,
-        onBack = {
-            backStack.removeLastOrNull()
-        },
+        onBack = { backPressed() },
         entryProvider = entryProvider {
             entry<NavRemoteDevices> {
                 RemoteDeviceScreen(
@@ -44,10 +49,10 @@ fun AppEntry(
                 RemoteDeviceEditorScreen(
                     editorViewModel = editorViewModel,
                     onSaved = {
-                        backStack.removeLastOrNull()
+                        backPressed()
                     },
                     onBack = {
-                        backStack.removeLastOrNull()
+                        backPressed()
                     }
                 )
             }
