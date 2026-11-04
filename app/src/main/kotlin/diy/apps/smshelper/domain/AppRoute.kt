@@ -22,3 +22,9 @@ data class NavRemoteDeviceEditor(
 @Serializable
 object NavQrScanner : NavKey {
 }
+
+@Serializable
+object NavConsole : NavKey
+
+@Serializable
+object NavCommands : NavKey
