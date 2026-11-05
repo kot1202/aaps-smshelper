@@ -8,9 +8,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -25,22 +30,46 @@ import diy.apps.smshelper.ui.theme.AppTheme
 
 @Composable
 fun CommandsScreen(
-    onClickCommand: (Command) -> Unit = {},
-    viewModel: CommandsViewModel = hiltViewModel()
+    viewModel: CommandsViewModel = hiltViewModel(),
+    onCommand: (Command) -> Unit,
+    onBack: () -> Unit,
 ) {
+
+    CommandsContent(
+        commands = listOf(),
+        onItemClick = onCommand,
+        onBack = onBack
+    )
 }
 
 // ======================================= 命令列表 =======================================
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CommandsContent(
-    modifier: Modifier = Modifier,
     commands: List<Command>,
-    onClick: (Command) -> Unit = {}
+    onItemClick: (Command) -> Unit,
+    onBack: () -> Unit,
 ) {
-    LazyColumn(modifier = modifier) {
-        items(commands) { command ->
-            CommandItem(command = command, onClick = onClick)
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text(text = "远程命令") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "退出编辑"
+                        )
+                    }
+                },
+            )
+        }
+    ) { innerPadding ->
+        LazyColumn(modifier = Modifier.padding(innerPadding)) {
+            items(commands) { command ->
+                CommandItem(command = command, onClick = onItemClick)
+            }
         }
     }
 }
@@ -54,12 +83,11 @@ private fun CommandsContent(
 )
 private fun PreviewCommandsContent() {
     AppTheme() {
-        Column {
-            CenterAlignedTopAppBar(title = { Text(text = "命令列表") })
-            CommandsContent(
-                commands = List(4) { mockCommand(it.toString()) }
-            )
-        }
+        CommandsContent(
+            commands = List(4) { mockCommand(it.toString()) },
+            onItemClick = {},
+            onBack = {},
+        )
     }
 }
 

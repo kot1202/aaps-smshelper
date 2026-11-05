@@ -90,7 +90,14 @@ fun AppEntry() {
             }
 
             entry<NavCommands> {
-                CommandsScreen()
+                CommandsScreen(
+                    onBack = {
+                        backPressed()
+                    },
+                    onCommand = {
+                        //TODO 进入控制台
+                    }
+                )
             }
 
             entry<NavQrScanner> {
