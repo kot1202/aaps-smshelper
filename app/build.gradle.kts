@@ -30,6 +30,11 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.androidx.camera.mlkit.vision)
+    implementation(libs.accompanist.permissions)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -61,5 +66,8 @@ dependencies {
 
     // ================== serialization ==================
 //    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+
+    // ================= google 条形码api ======================
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
 
 }

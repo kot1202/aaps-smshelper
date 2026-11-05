@@ -20,11 +20,20 @@ data class NavRemoteDeviceEditor(
 ) : NavKey
 
 @Serializable
-object NavQrScanner : NavKey {
+data class NavQrScanner(
+    val resultKey: String,
+) : NavKey {
 }
 
 @Serializable
 object NavConsole : NavKey
 
 @Serializable
-object NavCommands : NavKey
+data class NavCommands(
+    val deviceId: Int
+) : NavKey
+
+@Serializable
+data class NavOkCancelDialog(
+    val resultKey: String,
+) : NavKey

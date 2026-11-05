@@ -3,6 +3,9 @@ package diy.apps.smshelper.compose.editor
 import android.text.TextUtils
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import diy.apps.smshelper.repositories.RemoteDeviceRepository
 import diy.apps.smshelper.repositories.database.entites.RemoteDeviceEntity
@@ -13,10 +16,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class RemoteDeviceEditorViewModel @Inject constructor(
+@HiltViewModel(
+    assistedFactory = RemoteDeviceEditorViewModel.Factory::class
+)
+class RemoteDeviceEditorViewModel @AssistedInject constructor(
+    @Assisted private val id: Int?,
     private val remoteDeviceRepository: RemoteDeviceRepository,
     private val appCoroutineScopes: AppCoroutineScopes,
 ) : ViewModel() {
@@ -76,6 +81,19 @@ class RemoteDeviceEditorViewModel @Inject constructor(
         false
     )
 
+    init {
+        if (null != id) {
+            appCoroutineScopes.io.launch {
+                val entity = remoteDeviceRepository.loadBy(id)!!
+                _old.value = entity
+                _name.value = entity.name
+                _phone.value = entity.phone
+                _pin.value = entity.pin
+                _secret.value = entity.secret
+            }
+        }
+    }
+
     fun inputName(name: String) {
         _name.value = name
     }
@@ -105,29 +123,10 @@ class RemoteDeviceEditorViewModel @Inject constructor(
             secret = _secret.value
         )
         remoteDeviceRepository.save(entity)
-        resetEditor()
     }
 
-    fun editBy(id: Int?) {
-        if (null == id) {
-            resetEditor()
-        } else {
-            appCoroutineScopes.io.launch {
-                val entity = remoteDeviceRepository.loadBy(id)!!
-                _old.value = entity
-                _name.value = entity.name
-                _phone.value = entity.phone
-                _pin.value = entity.pin
-                _secret.value = entity.secret
-            }
-        }
-    }
-
-    private fun resetEditor() {
-        _old.value = null
-        _name.value = ""
-        _phone.value = ""
-        _pin.value = ""
-        _secret.value = ""
+    @AssistedFactory
+    interface Factory {
+        fun create(itemId: Int?): RemoteDeviceEditorViewModel
     }
 }

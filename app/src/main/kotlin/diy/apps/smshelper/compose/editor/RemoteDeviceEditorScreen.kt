@@ -25,12 +25,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import diy.apps.smshelper.R
 import diy.apps.smshelper.ui.theme.AppTheme
 
 @Composable
 fun RemoteDeviceEditorScreen(
     editorViewModel: RemoteDeviceEditorViewModel,
+    onClickQrScan: () -> Unit,
     onSaved: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -59,6 +61,7 @@ fun RemoteDeviceEditorScreen(
         onPhoneChanged = { editorViewModel.inputPhone(it) },
         onPinChanged = { editorViewModel.inputPin(it) },
         onSecretChanged = { editorViewModel.inputSecret(it) },
+        onClickQrScan = onClickQrScan,
         onSave = {
             editorViewModel.save()
             // 需要清理吗？
@@ -84,6 +87,7 @@ private fun RemoteDeviceEditorContent(
     onPhoneChanged: (String) -> Unit,
     onPinChanged: (String) -> Unit,
     onSecretChanged: (String) -> Unit,
+    onClickQrScan: () -> Unit,
     onBack: () -> Unit,
     onSave: () -> Unit,
 ) {
@@ -131,6 +135,7 @@ private fun RemoteDeviceEditorContent(
                 onPhoneChanged = onPhoneChanged,
                 onPinChanged = onPinChanged,
                 onSecretChanged = onSecretChanged,
+                onClickQrScan = onClickQrScan
             )
         }
     }
@@ -154,6 +159,7 @@ private fun PreviewRemoteDeviceEditorContent() {
             onPhoneChanged = {},
             onPinChanged = {},
             onSecretChanged = {},
+            onClickQrScan = {},
             onBack = {},
             onSave = {}
         )
@@ -175,6 +181,7 @@ private fun RemoteDeviceEditor(
     onPhoneChanged: (String) -> Unit,
     onPinChanged: (String) -> Unit,
     onSecretChanged: (String) -> Unit,
+    onClickQrScan: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -225,9 +232,7 @@ private fun RemoteDeviceEditor(
             IconButton(
                 modifier = Modifier
                     .size(54.dp),
-                onClick = {
-                    // TODO 弹出扫描二维码界面。
-                }
+                onClick = onClickQrScan
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_qr_scan),
@@ -256,7 +261,8 @@ private fun PreviewRemoteDeviceEditor() {
             onNameChanged = {},
             onPhoneChanged = {},
             onPinChanged = {},
-            onSecretChanged = {}
+            onSecretChanged = {},
+            onClickQrScan = {},
         )
     }
 }
