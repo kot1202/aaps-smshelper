@@ -26,7 +26,10 @@ data class NavQrScanner(
 }
 
 @Serializable
-object NavConsole : NavKey
+data class NavConsole(
+    val deviceId:Int,
+    val commandId: String,
+) : NavKey
 
 @Serializable
 data class NavCommands(
