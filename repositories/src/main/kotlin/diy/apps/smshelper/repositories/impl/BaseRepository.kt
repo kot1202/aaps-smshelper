@@ -1,7 +1,7 @@
 package diy.apps.smshelper.repositories.impl
 
 import android.content.Context
-import diy.apps.smshelper.repositories.database.AppDatabase
+import diy.apps.smshelper.repositories.AppDatabase
 import diy.apps.smshelper.tool.concurrent.AppCoroutineScopes
 import diy.apps.smshelper.tool.concurrent.AppExecutors
 

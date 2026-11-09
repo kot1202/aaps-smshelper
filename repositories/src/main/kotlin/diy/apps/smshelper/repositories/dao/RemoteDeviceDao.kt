@@ -1,11 +1,11 @@
-package diy.apps.smshelper.repositories.database.dao
+package diy.apps.smshelper.repositories.dao
 
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
-import diy.apps.smshelper.repositories.database.entites.RemoteDeviceEntity
+import diy.apps.smshelper.repositories.entites.RemoteDeviceEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao

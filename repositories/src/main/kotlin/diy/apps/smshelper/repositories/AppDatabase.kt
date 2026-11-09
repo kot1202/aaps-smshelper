@@ -1,11 +1,11 @@
-package diy.apps.smshelper.repositories.database
+package diy.apps.smshelper.repositories
 
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import diy.apps.smshelper.repositories.database.dao.RemoteDeviceDao
-import diy.apps.smshelper.repositories.database.entites.RemoteDeviceEntity
+import diy.apps.smshelper.repositories.dao.RemoteDeviceDao
+import diy.apps.smshelper.repositories.entites.RemoteDeviceEntity
 
 
 @Database(

@@ -2,11 +2,10 @@ package diy.apps.smshelper.repositories.impl
 
 import android.content.Context
 import diy.apps.smshelper.repositories.RemoteDeviceRepository
-import diy.apps.smshelper.repositories.database.entites.RemoteDeviceEntity
+import diy.apps.smshelper.repositories.entites.RemoteDeviceEntity
 import diy.apps.smshelper.tool.concurrent.AppCoroutineScopes
 import diy.apps.smshelper.tool.concurrent.AppExecutors
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 

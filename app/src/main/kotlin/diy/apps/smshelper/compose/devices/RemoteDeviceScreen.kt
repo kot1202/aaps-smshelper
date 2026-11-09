@@ -43,7 +43,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import diy.apps.smshelper.domain.RemoteDevice
-import diy.apps.smshelper.repositories.database.entites.RemoteDeviceEntity
+import diy.apps.smshelper.repositories.entites.RemoteDeviceEntity
 import diy.apps.smshelper.ui.theme.AppTheme
 import diy.apps.smshelper.ui.widget.CircularSolidProgress
 import kotlinx.coroutines.delay
@@ -197,7 +197,7 @@ private fun PreviewRemoteDeviceList() {
 // ================================== 设备条目 ================================
 
 @Composable
-private fun RemoteDeviceCard(
+fun RemoteDeviceCard(
     modifier: Modifier = Modifier,
     remoteDevice: RemoteDevice,
     progress: Float,
@@ -351,7 +351,7 @@ private fun PreviewOptionsDialog() {
 }
 
 
-private fun mathProgress(): Float {
+fun mathProgress(): Float {
     return (System.currentTimeMillis() % 30000).toFloat() / 30000f
 }
 

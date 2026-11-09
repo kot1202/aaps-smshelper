@@ -1,7 +1,7 @@
 package diy.apps.smshelper.domain
 
 import com.bastiaanjansen.otp.TOTPGenerator
-import diy.apps.smshelper.repositories.database.entites.RemoteDeviceEntity
+import diy.apps.smshelper.repositories.entites.RemoteDeviceEntity
 
 /**
  * 远程设备

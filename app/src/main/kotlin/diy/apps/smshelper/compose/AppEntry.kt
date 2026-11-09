@@ -16,7 +16,6 @@ import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import diy.apps.smshelper.compose.commands.CommandsScreen
 import diy.apps.smshelper.compose.console.ConsoleScreen
-import diy.apps.smshelper.compose.console.ConsoleViewModel
 import diy.apps.smshelper.compose.devices.RemoteDeviceScreen
 import diy.apps.smshelper.compose.dialog.OkCancelDialog
 import diy.apps.smshelper.compose.dialog.TipDialog
@@ -94,14 +93,9 @@ fun AppEntry() {
             }
 
             entry<NavConsole> {
-                val consoleViewModel =
-                    hiltViewModel<ConsoleViewModel, ConsoleViewModel.Factory>(
-                        creationCallback = { factory ->
-                            factory.create(it.deviceId, it.commandId)
-                        }
-                    )
                 ConsoleScreen(
-                    viewModel = consoleViewModel,
+                    deviceId = it.deviceId,
+                    commandId = it.commandId,
                     onBack = {
                         backPressed()
                     }

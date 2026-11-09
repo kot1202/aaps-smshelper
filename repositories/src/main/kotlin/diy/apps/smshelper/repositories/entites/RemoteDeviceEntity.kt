@@ -1,9 +1,9 @@
-package diy.apps.smshelper.repositories.database.entites
+package diy.apps.smshelper.repositories.entites
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import diy.apps.smshelper.repositories.database.Tables
+import diy.apps.smshelper.repositories.Tables
 
 @Entity(
     tableName = Tables.REMOTE_DEVICE

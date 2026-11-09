@@ -1,6 +1,6 @@
 package diy.apps.smshelper.repositories
 
-import diy.apps.smshelper.repositories.database.entites.RemoteDeviceEntity
+import diy.apps.smshelper.repositories.entites.RemoteDeviceEntity
 import kotlinx.coroutines.flow.Flow
 
 interface RemoteDeviceRepository {

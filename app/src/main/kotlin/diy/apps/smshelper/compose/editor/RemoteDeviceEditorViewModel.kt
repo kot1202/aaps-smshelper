@@ -7,8 +7,9 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import diy.apps.smshelper.repositories.CommandRepository
 import diy.apps.smshelper.repositories.RemoteDeviceRepository
-import diy.apps.smshelper.repositories.database.entites.RemoteDeviceEntity
+import diy.apps.smshelper.repositories.entites.RemoteDeviceEntity
 import diy.apps.smshelper.tool.concurrent.AppCoroutineScopes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,6 +25,7 @@ class RemoteDeviceEditorViewModel @AssistedInject constructor(
     @Assisted private val id: Int?,
     private val remoteDeviceRepository: RemoteDeviceRepository,
     private val appCoroutineScopes: AppCoroutineScopes,
+    private val commandRepository: CommandRepository,
 ) : ViewModel() {
     private val _old: MutableStateFlow<RemoteDeviceEntity?> = MutableStateFlow(null)
 
