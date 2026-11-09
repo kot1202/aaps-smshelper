@@ -18,6 +18,7 @@ class RemoteDevice(
         get() = entity.phone
     val pin: String
         get() = entity.pin
+
     val code: String
         get() = codeGenerator.now()
 }

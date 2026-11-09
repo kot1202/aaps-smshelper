@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import diy.apps.smshelper.repositories.database.entites.RemoteDeviceEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface RemoteDeviceDao {
@@ -17,7 +18,7 @@ interface RemoteDeviceDao {
     suspend fun update(entity: RemoteDeviceEntity)
 
     @Query("SELECT * FROM remote_device")
-    suspend fun observeAll(): List<RemoteDeviceEntity>
+    fun observeAll(): Flow<List<RemoteDeviceEntity>>
 
     @Query("SELECT * FROM remote_device WHERE id = :id")
     suspend fun queryBy(id: Int): RemoteDeviceEntity?

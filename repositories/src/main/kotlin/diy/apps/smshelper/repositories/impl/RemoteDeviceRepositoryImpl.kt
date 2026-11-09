@@ -19,9 +19,7 @@ internal class RemoteDeviceRepositoryImpl @Inject constructor(
     private val remoteDeviceDao = database.remoteDeviceDao()
 
     override fun observeAll(): Flow<List<RemoteDeviceEntity>> {
-        return flow {
-            emit(remoteDeviceDao.observeAll())
-        }
+        return remoteDeviceDao.observeAll()
     }
 
     override fun save(entity: RemoteDeviceEntity) {

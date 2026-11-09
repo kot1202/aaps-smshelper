@@ -29,7 +29,10 @@ fun CircularSolidProgress(
             .defaultMinSize(24.dp, 24.dp),
         contentDescription = "实心圆进度"
     ) {
-        drawCircle(color = backgroundColor)
+        drawCircle(
+            color = backgroundColor,
+            radius = size.minDimension / 2 - 1.0f
+        )
         drawArc(
             color = progressColor,
             startAngle = -90f,

@@ -27,7 +27,7 @@ data class NavQrScanner(
 
 @Serializable
 data class NavConsole(
-    val deviceId:Int,
+    val deviceId: Int,
     val commandId: String,
 ) : NavKey
 
@@ -39,4 +39,12 @@ data class NavCommands(
 @Serializable
 data class NavOkCancelDialog(
     val resultKey: String,
+) : NavKey
+
+@Serializable
+data class NavTipDialog(
+    val title: String,
+    val message: String,
+    val confirmText: String,
+    val onConfirm: () -> Unit = {},
 ) : NavKey

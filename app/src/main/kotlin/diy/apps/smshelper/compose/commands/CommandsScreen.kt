@@ -39,12 +39,14 @@ import diy.apps.smshelper.ui.theme.AppTheme
 fun CommandsScreen(
     onCommand: (Command) -> Unit,
     onBack: () -> Unit,
+    onClickAuthIcon: (String) -> Unit,
 ) {
 
     CommandsContent(
         items = commands,
         onItemClick = onCommand,
-        onBack = onBack
+        onBack = onBack,
+        onClickAuthIcon = onClickAuthIcon
     )
 }
 
@@ -56,6 +58,7 @@ private fun CommandsContent(
     items: List<*>,
     onItemClick: (Command) -> Unit,
     onBack: () -> Unit,
+    onClickAuthIcon: (String) -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -76,7 +79,7 @@ private fun CommandsContent(
             modifier = Modifier.padding(innerPadding),
             items = items,
             onItemClick = onItemClick,
-            onClickAuthIcon = {}
+            onClickAuthIcon = onClickAuthIcon
         )
     }
 }
@@ -88,7 +91,8 @@ private fun PreviewCommandsContent() {
         CommandsContent(
             items = mockItems(),
             onItemClick = {},
-            onBack = {}
+            onBack = {},
+            onClickAuthIcon = {}
         )
     }
 }
@@ -152,7 +156,7 @@ private fun CommandItem(
 ) {
     Box {
         Column(
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxWidth()
                 .clickable(enabled = true, onClick = {
                     onClick(command)
@@ -177,7 +181,11 @@ private fun CommandItem(
                 .size(32.dp)
                 .align(Alignment.TopEnd),
             onClick = {
-                //TODO 提示语
+                if (command.isAuth) {
+                    onClickAuthIcon("这条命令需要两次认证。")
+                } else {
+                    onClickAuthIcon("这条命令不需要认证。")
+                }
             }
         ) {
             Icon(
