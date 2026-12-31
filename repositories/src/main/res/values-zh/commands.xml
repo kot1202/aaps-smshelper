@@ -1,0 +1,52 @@
+<resources>
+    <string name="cmd_bg_name" formatted="false">血糖状态</string>
+    <string name="cmd_bg_desc" formatted="false">获取当前血糖、变化量、活性胰岛素和活性碳水状态。</string>
+    <string name="cmd_cal_name" formatted="false">校准血糖</string>
+    <string name="cmd_cal_desc" formatted="false">向已正确配置的 CGM 或 xDrip+ 发送血糖校准值。</string>
+    <string name="cmd_pump_name" formatted="false">泵状态</string>
+    <string name="cmd_pump_desc" formatted="false">获取泵连接、临时基础率、IOB、储药量和电池状态。</string>
+    <string name="cmd_pumpdisconnect_name" formatted="false">断开泵连接</string>
+    <string name="cmd_pumpdisconnect_desc" formatted="false">按指定分钟数暂时断开泵连接。</string>
+    <string name="cmd_pumpconnect_name" formatted="false">连接泵</string>
+    <string name="cmd_pumpconnect_desc" formatted="false">重新连接已经断开的泵。</string>
+    <string name="cmd_tempbasal_name" formatted="false">设置临时基础率</string>
+    <string name="cmd_tempbasal_desc" formatted="false">按绝对值或百分比设置临时基础率，并可指定持续时间。</string>
+    <string name="cmd_tempbasalstop_name" formatted="false">停止临时基础率</string>
+    <string name="cmd_tempbasalstop_desc" formatted="false">停止当前临时基础率。</string>
+    <string name="cmd_loopstatus_name" formatted="false">闭环状态</string>
+    <string name="cmd_loopstatus_desc" formatted="false">获取当前闭环、泵连接或暂停状态。</string>
+    <string name="cmd_loopstop_name" formatted="false">停止闭环</string>
+    <string name="cmd_loopstop_desc" formatted="false">停止闭环并恢复泵中预设的基础率。</string>
+    <string name="cmd_loopsuspend_name" formatted="false">暂停闭环</string>
+    <string name="cmd_loopsuspend_desc" formatted="false">按指定分钟数暂停闭环。</string>
+    <string name="cmd_loopresume_name" formatted="false">恢复闭环</string>
+    <string name="cmd_loopresume_desc" formatted="false">恢复已经暂停的闭环。</string>
+    <string name="cmd_loopclosed_name" formatted="false">切换为闭环模式</string>
+    <string name="cmd_loopclosed_desc" formatted="false">将当前运行模式切换为 Closed Loop。</string>
+    <string name="cmd_looplgs_name" formatted="false">切换为低血糖暂停模式</string>
+    <string name="cmd_looplgs_desc" formatted="false">将当前运行模式切换为低血糖暂停模式。</string>
+    <string name="cmd_bolus_name" formatted="false">注射大剂量</string>
+    <string name="cmd_bolus_desc" formatted="false">注射指定剂量的胰岛素，并可选择同时设置进餐临时目标。</string>
+    <string name="cmd_carbs_name" formatted="false">记录碳水</string>
+    <string name="cmd_carbs_desc" formatted="false">记录指定克数的碳水，并可指定记录时间。</string>
+    <string name="cmd_extended_name" formatted="false">扩展大剂量</string>
+    <string name="cmd_extended_desc" formatted="false">在兼容的泵上按指定时长执行扩展大剂量。</string>
+    <string name="cmd_extendedstop_name" formatted="false">停止扩展大剂量</string>
+    <string name="cmd_extendedstop_desc" formatted="false">停止当前扩展大剂量。</string>
+    <string name="cmd_profilestatus_name" formatted="false">配置文件状态</string>
+    <string name="cmd_profilestatus_desc" formatted="false">获取当前配置文件及其百分比。</string>
+    <string name="cmd_profilelist_name" formatted="false">配置文件列表</string>
+    <string name="cmd_profilelist_desc" formatted="false">获取 AAPS 中可切换的配置文件编号和名称。</string>
+    <string name="cmd_profileswitch_name" formatted="false">切换配置文件</string>
+    <string name="cmd_profileswitch_desc" formatted="false">按列表编号切换配置文件，并可指定配置文件百分比。</string>
+    <string name="cmd_target_name" formatted="false">设置临时目标</string>
+    <string name="cmd_target_desc" formatted="false">设置进餐、活动或低血糖临时目标。</string>
+    <string name="cmd_targetstop_name" formatted="false">停止临时目标</string>
+    <string name="cmd_targetstop_desc" formatted="false">取消当前临时目标。</string>
+    <string name="cmd_restart_name" formatted="false">重启 AAPS</string>
+    <string name="cmd_restart_desc" formatted="false">远程重启 AAPS。</string>
+    <string name="cmd_smsstop_name" formatted="false">停用短信远程服务</string>
+    <string name="cmd_smsstop_desc" formatted="false">停用 AAPS 短信远程服务；之后只能在主手机上重新启用。</string>
+    <string name="cmd_help_name" formatted="false">命令帮助</string>
+    <string name="cmd_help_desc" formatted="false">获取所有可查询的短信命令分组。</string>
+</resources>

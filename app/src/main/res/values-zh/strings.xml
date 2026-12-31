@@ -1,0 +1,174 @@
+<resources>
+    <string name="app_name">AAPS短信助手</string>
+
+    <!-- Bottom Nav -->
+    <string name="bottom_nav_remote_controls">控制</string>
+    <string name="bottom_nav_devices">设备</string>
+
+    <!-- top bar -->
+    <string name="top_bar_title_unknow">不支持的路由</string>
+    <string name="top_bar_title_remote_controls">远程控制</string>
+    <string name="top_bar_title_devices">设备列表</string>
+    <string name="top_bar_title_device_editor">编辑设备</string>
+    <string name="top_bar_title_command_console">控制台</string>
+
+    <!-- 二维码扫描 -->
+    <string name="qr_scanner_close">关闭扫码</string>
+    <string name="qr_scanner_guide">将二维码放入框内</string>
+    <string name="qr_scanner_permission_required">扫描二维码需要使用相机权限</string>
+    <string name="qr_scanner_permission_rationale">需要相机权限才能识别二维码，请允许访问相机</string>
+    <string name="qr_scanner_request_permission">授权使用相机</string>
+    <string name="qr_scanner_camera_error">无法启动相机，请确认设备相机可用后重试</string>
+    <string name="qr_scanner_enable_torch">打开手电筒</string>
+    <string name="qr_scanner_disable_torch">关闭手电筒</string>
+
+    <!-- 血糖选择器 -->
+    <string name="bg_picker_title">血糖选择器</string>
+    <string name="bg_picker_unit">血糖单位</string>
+    <string name="bg_picker_value">血糖值</string>
+    <string name="bg_picker_select">选择血糖</string>
+    <string name="bg_picker_selected_value">已选择：%1$s %2$s</string>
+    <string name="bg_picker_value_with_unit">%1$s %2$s</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_confirm">确认</string>
+
+    <!-- 命令参数 -->
+    <string name="console_parameter_selected">%1$s：%2$s</string>
+    <string name="console_parameter_minute">选择持续时间</string>
+    <string name="console_parameter_temp_basal">设置临时基础率</string>
+    <string name="console_parameter_bolus">设置大剂量</string>
+    <string name="console_parameter_bolus_amount">设置胰岛素剂量</string>
+    <string name="console_parameter_carbs">设置碳水</string>
+    <string name="console_parameter_profile">选择配置文件</string>
+    <string name="console_parameter_target">选择临时目标</string>
+    <string name="console_parameter_help_function">选择帮助分组</string>
+    <string name="console_preview_unavailable">命令加载中</string>
+    <string name="console_send_command">发送命令</string>
+    <string name="console_authentication_title">认证短信</string>
+    <string name="console_authentication_hint">请先发送命令，并在 AAPS 回复认证提示后再发送此验证码。</string>
+    <string name="console_send_authentication">发送认证短信</string>
+    <string name="console_sms_app_not_found">未找到可发送短信的应用</string>
+
+    <!-- 分钟参数 -->
+    <string name="minute_picker_title">选择持续时间</string>
+    <string name="minute_picker_value">分钟数</string>
+    <string name="unit_minute">分钟</string>
+
+    <!-- 临时基础率参数 -->
+    <string name="temp_basal_picker_title">设置临时基础率</string>
+    <string name="temp_basal_absolute">绝对值</string>
+    <string name="temp_basal_percent">百分比</string>
+    <string name="temp_basal_value">基础率</string>
+    <string name="optional_duration">持续时间（可选，默认 30 分钟）</string>
+
+    <!-- 大剂量参数 -->
+    <string name="bolus_picker_title">设置大剂量</string>
+    <string name="bolus_amount_picker_title">设置胰岛素剂量</string>
+    <string name="bolus_amount">胰岛素剂量</string>
+    <string name="bolus_meal_target">同时设置进餐临时目标（MEAL）</string>
+
+    <!-- 碳水参数 -->
+    <string name="carbs_picker_title">设置碳水</string>
+    <string name="carbs_grams">碳水克数</string>
+    <string name="carbs_time_optional">记录时间（可选）</string>
+
+    <!-- 配置文件参数 -->
+    <string name="profile_picker_title">切换配置文件</string>
+    <string name="profile_index">配置文件编号</string>
+    <string name="profile_percentage_optional">配置文件百分比（可选）</string>
+
+    <!-- 选项参数 -->
+    <string name="target_picker_title">选择临时目标</string>
+    <string name="target_meal">即将进餐</string>
+    <string name="target_activity">活动</string>
+    <string name="target_hypo">低血糖</string>
+    <string name="help_function_picker_title">命令帮助</string>
+
+    <!-- 参数校验 -->
+    <string name="error_positive_integer">请输入大于 0 的整数</string>
+    <string name="error_time_format">请输入 HH:mm 或 h:mmAM/PM 格式</string>
+    <string name="error_profile_percentage">百分比必须在 30 到 250 之间</string>
+    <string name="devices">远程设备</string>
+    <string name="add_device">添加设备</string>
+    <string name="empty_title">暂无远程设备</string>
+    <string name="empty_hint">添加一台设备，开始使用短信命令助手</string>
+    <string name="edit_device">编辑设备</string>
+    <string name="delete_device">删除设备</string>
+    <string name="delete_prompt">确认删除“%1$s”及本机保存的认证信息吗？此操作无法撤销。</string>
+    <string name="choose_command">选择命令</string>
+    <string name="back">返回</string>
+    <string name="close">关闭</string>
+    <string name="save">保存</string>
+    <string name="basic_info">基本信息</string>
+    <string name="device_name">设备名称</string>
+    <string name="phone">手机号码</string>
+    <string name="pin">PIN 码</string>
+    <string name="secret">密钥</string>
+    <string name="auth_info">认证信息</string>
+    <string name="scan_import">扫码导入</string>
+    <string name="scan_title">扫描二维码</string>
+    <string name="visibility">切换显示</string>
+    <string name="invalid_pin">请输入三位数字 PIN</string>
+    <string name="invalid_secret">无法生成验证码，请检查密钥</string>
+    <string name="unavailable">记录不存在或加载失败，请返回重试</string>
+    <string name="save_failed">保存失败，请重试</string>
+    <string name="seconds_left">%1$d 秒</string>
+    <string name="group_cgm">血糖</string>
+    <string name="group_pump">胰岛素泵</string>
+    <string name="group_basal">基础率</string>
+    <string name="group_loop">闭环</string>
+    <string name="group_insulin">胰岛素与碳水</string>
+    <string name="group_profile">配置文件</string>
+    <string name="group_target">临时目标</string>
+    <string name="group_more">其他</string>
+    <string name="console_title">短信控制台</string>
+    <string name="sms_preview">短信预览</string>
+    <string name="sms_confirm">请在短信应用中确认发送</string>
+    <string name="sms_first">请先点击发送命令</string>
+    <string name="sms_wait">收到认证请求后再发送认证短信</string>
+    <string name="sms_auth_error">无法生成认证短信，请检查设备的 PIN 和密钥</string>
+    <string name="sms_incomplete">请先填写必填参数</string>
+    <string name="copy">复制短信</string>
+    <string name="choose">请选择</string>
+    <string name="all_commands">全部命令</string>
+    <string name="help_bg">血糖查询</string>
+    <string name="help_loop">闭环控制</string>
+    <string name="help_pump">胰岛素泵</string>
+    <string name="help_basal">临时基础率</string>
+    <string name="help_bolus">大剂量</string>
+    <string name="help_extended">延长大剂量</string>
+    <string name="help_cal">血糖校准</string>
+    <string name="help_profile">配置文件</string>
+    <string name="help_target">临时目标</string>
+    <string name="help_sms">短信服务</string>
+    <string name="help_carbs">碳水记录</string>
+    <string name="help_help">帮助用法</string>
+    <string name="help_restart">重启应用</string>
+    <string name="help_client">客户端（3.4）</string>
+    <string name="bg_title">血糖校准值</string>
+    <string name="duration">持续时间</string>
+    <string name="pause_time">暂停时长</string>
+    <string name="disconnect_time">断开时长</string>
+    <string name="custom_duration">自定义持续时间</string>
+    <string name="custom_time">自定义进餐时间</string>
+    <string name="time_limit">仅限今天零点至当前时间</string>
+    <string name="time_invalid">请重新选择今天的进餐时间</string>
+    <string name="custom_percent">自定义百分比</string>
+    <string name="profile_hint">请输入 PROFILE LIST 返回的序号</string>
+    <string name="meal_label">设置进餐临时目标</string>
+    <string name="meal_hint">开启后，将同时设置进餐临时目标。</string>
+    <string name="unit_mmol">mmol/L</string>
+    <string name="unit_mg">mg/dL</string>
+    <string name="unit_u">U</string>
+    <string name="unit_rate">U/h</string>
+    <string name="unit_grams">g</string>
+    <string name="unit_pct" formatted="false">%</string>
+    <string name="tap_value">点击数值可直接输入</string>
+    <string name="adjust_range">范围 %1$s–%2$s %3$s · 每格 %4$s %3$s</string>
+    <string name="adjust_step">每格 %1$s %2$s</string>
+    <string name="invalid_value">请输入符合范围和步长的数值</string>
+    <string name="decrease">减少</string>
+    <string name="increase">增加</string>
+    <string name="pump_hint">请按目标泵支持的模式和时长步长填写</string>
+    <string name="circular_progress">实心圆进度</string>
+</resources>

@@ -1,0 +1,52 @@
+<resources>
+    <string name="cmd_bg_name" formatted="false">Blood glucose status</string>
+    <string name="cmd_bg_desc" formatted="false">Get current glucose, glucose change, insulin on board and carbs on board.</string>
+    <string name="cmd_cal_name" formatted="false">Calibrate glucose</string>
+    <string name="cmd_cal_desc" formatted="false">Send a calibration value to a configured CGM or xDrip+.</string>
+    <string name="cmd_pump_name" formatted="false">Pump status</string>
+    <string name="cmd_pump_desc" formatted="false">Check pump connection, temporary basal, insulin on board, reservoir level and battery status.</string>
+    <string name="cmd_pumpdisconnect_name" formatted="false">Disconnect pump</string>
+    <string name="cmd_pumpdisconnect_desc" formatted="false">Disconnect the pump for the specified number of minutes.</string>
+    <string name="cmd_pumpconnect_name" formatted="false">Reconnect pump</string>
+    <string name="cmd_pumpconnect_desc" formatted="false">Reconnect a disconnected pump.</string>
+    <string name="cmd_tempbasal_name" formatted="false">Set temporary basal</string>
+    <string name="cmd_tempbasal_desc" formatted="false">Set an absolute or percentage basal rate, with an optional duration.</string>
+    <string name="cmd_tempbasalstop_name" formatted="false">Stop temporary basal</string>
+    <string name="cmd_tempbasalstop_desc" formatted="false">Cancel the active temporary basal rate.</string>
+    <string name="cmd_loopstatus_name" formatted="false">Loop status</string>
+    <string name="cmd_loopstatus_desc" formatted="false">Check loop status, pump connection and suspension status.</string>
+    <string name="cmd_loopstop_name" formatted="false">Stop loop</string>
+    <string name="cmd_loopstop_desc" formatted="false">Stop the loop and restore the basal rate programmed in the pump.</string>
+    <string name="cmd_loopsuspend_name" formatted="false">Suspend loop</string>
+    <string name="cmd_loopsuspend_desc" formatted="false">Suspend the loop for the specified number of minutes.</string>
+    <string name="cmd_loopresume_name" formatted="false">Resume loop</string>
+    <string name="cmd_loopresume_desc" formatted="false">Resume the suspended loop.</string>
+    <string name="cmd_loopclosed_name" formatted="false">Switch to closed loop</string>
+    <string name="cmd_loopclosed_desc" formatted="false">Set the operating mode to Closed Loop.</string>
+    <string name="cmd_looplgs_name" formatted="false">Switch to low glucose suspend</string>
+    <string name="cmd_looplgs_desc" formatted="false">Set the operating mode to Low Glucose Suspend.</string>
+    <string name="cmd_bolus_name" formatted="false">Deliver bolus</string>
+    <string name="cmd_bolus_desc" formatted="false">Deliver the specified insulin dose and optionally set an eating soon temporary target.</string>
+    <string name="cmd_carbs_name" formatted="false">Log carbs</string>
+    <string name="cmd_carbs_desc" formatted="false">Record carbs in grams, with an optional entry time.</string>
+    <string name="cmd_extended_name" formatted="false">Extended bolus</string>
+    <string name="cmd_extended_desc" formatted="false">Deliver an extended bolus over the specified duration on a compatible pump.</string>
+    <string name="cmd_extendedstop_name" formatted="false">Stop extended bolus</string>
+    <string name="cmd_extendedstop_desc" formatted="false">Stop the active extended bolus.</string>
+    <string name="cmd_profilestatus_name" formatted="false">Profile status</string>
+    <string name="cmd_profilestatus_desc" formatted="false">Get the active profile and its percentage.</string>
+    <string name="cmd_profilelist_name" formatted="false">List profiles</string>
+    <string name="cmd_profilelist_desc" formatted="false">Get the numbers and names of available AAPS profiles.</string>
+    <string name="cmd_profileswitch_name" formatted="false">Switch profile</string>
+    <string name="cmd_profileswitch_desc" formatted="false">Select a profile by its list number and optionally set a percentage.</string>
+    <string name="cmd_target_name" formatted="false">Set temporary target</string>
+    <string name="cmd_target_desc" formatted="false">Choose an eating soon, activity or hypoglycemia target.</string>
+    <string name="cmd_targetstop_name" formatted="false">Stop temporary target</string>
+    <string name="cmd_targetstop_desc" formatted="false">Cancel the active temporary target.</string>
+    <string name="cmd_restart_name" formatted="false">Restart AAPS</string>
+    <string name="cmd_restart_desc" formatted="false">Restart AAPS remotely.</string>
+    <string name="cmd_smsstop_name" formatted="false">Disable SMS control</string>
+    <string name="cmd_smsstop_desc" formatted="false">Disable remote SMS control in AAPS. You can only turn it back on from the primary phone.</string>
+    <string name="cmd_help_name" formatted="false">Command help</string>
+    <string name="cmd_help_desc" formatted="false">List the available SMS command groups or get help for a specific group.</string>
+</resources>

@@ -13,7 +13,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Alignment
 import diy.apps.smshelper.ui.preview.ComponentPreview
 import diy.apps.smshelper.ui.theme.AppTheme
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import diy.apps.smshelper.R
 
 /**
  * 实心圆进度
@@ -33,7 +35,7 @@ fun CircularSolidProgress(
     Canvas(
         modifier = modifier
             .defaultMinSize(24.dp, 24.dp),
-        contentDescription = "实心圆进度"
+        contentDescription = stringResource(R.string.circular_progress)
     ) {
         drawCircle(
             color = backgroundColor,
