@@ -18,3 +18,4 @@ local.properties
 *.keystore
 /app/release/
 /buildSrc/build/
+.idea
