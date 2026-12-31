@@ -2,6 +2,10 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
+[![Android build](https://github.com/kot1202/aaps-smshelper/actions/workflows/android-build.yml/badge.svg?branch=dev)](https://github.com/kot1202/aaps-smshelper/actions/workflows/android-build.yml)
+[![Latest release](https://img.shields.io/github/v/release/kot1202/aaps-smshelper)](https://github.com/kot1202/aaps-smshelper/releases/latest)
+[Download a signed APK](https://github.com/kot1202/aaps-smshelper/releases/latest) · [Build and signing setup](docs/android-build.md)
+
 Choose an AAPS command, enter its parameters, and preview the message on Android. The helper opens your SMS app with the recipient and message filled in. You review and send each text yourself.
 
 [Illustrated guide (PDF, Chinese)](docs/guide.pdf) · [GitHub](https://github.com/kot1202/aaps-smshelper) · [Gitee](https://gitee.com/kot1202/ApsSmsHelper) · [AAPS SMS documentation](https://wiki.aaps.app/en/latest/RemoteFeatures/SMSCommands.html)
@@ -49,6 +53,8 @@ Proceed only if the request matches a command you initiated. Return to the conso
 - Scanning a QR code requires camera permission. Authentication texts may remain in your SMS history. Before sharing screenshots or filing an issue, hide phone numbers, QR codes, secrets, PINs, and verification codes.
 
 ## Build from source
+
+GitHub Actions builds debug APKs on `dev` and signed APKs on `master`. Only version tags such as `v1.0.0` publish a GitHub Release. Use the APK under **Assets** once the first release is available.
 
 Requires Android 7.0 (API 24) or later. Open the repository root in Android Studio, configure JDK 21 and Android SDK 37.1, sync Gradle, and run the `app` module.
 

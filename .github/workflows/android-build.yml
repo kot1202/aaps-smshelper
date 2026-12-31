@@ -1,0 +1,155 @@
+name: Android Build
+
+on:
+  push:
+    branches: [dev, master]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: Build type (release requires master)
+        type: choice
+        options: [debug, release]
+        default: debug
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      variant: ${{ steps.plan.outputs.variant }}
+      name: ${{ steps.plan.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Select build and validate release source
+        id: plan
+        env:
+          REQUESTED: ${{ inputs.variant }}
+        run: |
+          set -euo pipefail
+          variant=debug
+          name="AAPS-SMS-Helper-debug-$GITHUB_RUN_NUMBER"
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || {
+              echo "::error::Expected a version tag such as v1.0.0"
+              exit 1
+            }
+            git merge-base --is-ancestor HEAD refs/remotes/origin/master || {
+              echo "::error::Release tags must point to a commit on master"
+              exit 1
+            }
+            variant=release
+            name="AAPS-SMS-Helper-$GITHUB_REF_NAME"
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          elif [[ "$REQUESTED" == release || ( "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/master ) ]]; then
+            [[ "$GITHUB_REF" == refs/heads/master ]] || {
+              echo "::error::Select master to build a signed APK"
+              exit 1
+            }
+            variant=release
+            name="AAPS-SMS-Helper-master-$GITHUB_RUN_NUMBER"
+          fi
+          echo "variant=$variant" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Install Android SDK platform
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1"'
+
+      - name: Build APK
+        env:
+          VARIANT: ${{ steps.plan.outputs.variant }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          NAME: ${{ steps.plan.outputs.name }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$VARIANT" == release ]]; then
+            args+=("-PciVersionCode=$((GITHUB_RUN_NUMBER + 1))")
+            if [[ -n "$VERSION" ]]; then args+=("-PciVersionName=$VERSION"); fi
+          fi
+          bash ./gradlew --no-daemon ":app:assemble${VARIANT^}" "${args[@]}"
+          cp app/build/outputs/apk/"$VARIANT"/*.apk "$NAME.apk"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.plan.outputs.variant == 'release' && 'unsigned-apk' || steps.plan.outputs.name }}
+          path: ${{ steps.plan.outputs.name }}.apk
+          retention-days: ${{ steps.plan.outputs.variant == 'release' && 1 || 30 }}
+          if-no-files-found: error
+
+  sign:
+    needs: build
+    if: needs.build.outputs.variant == 'release'
+    runs-on: ubuntu-24.04
+    environment: android-release
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: unsigned-apk
+          path: unsigned
+
+      - name: Sign and verify APK
+        env:
+          NAME: ${{ needs.build.outputs.name }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?Missing KEYSTORE_BASE64}" "${KEYSTORE_PASSWORD:?Missing KEYSTORE_PASSWORD}"
+          : "${KEY_ALIAS:?Missing KEY_ALIAS}" "${KEY_PASSWORD:?Missing KEY_PASSWORD}"
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          test -x "$signer"
+          umask 077
+          keyfile=$(mktemp "$RUNNER_TEMP/release.XXXXXXXX")
+          trap 'rm -f -- "$keyfile"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keyfile"
+          unset KEYSTORE_BASE64
+          "$signer" sign --ks "$keyfile" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out "$NAME.apk" "unsigned/$NAME.apk"
+          "$signer" verify --verbose "$NAME.apk"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ needs.build.outputs.name }}
+          path: ${{ needs.build.outputs.name }}.apk
+          retention-days: 30
+          if-no-files-found: error
+
+  publish:
+    needs: [build, sign]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.name }}
+
+      - name: Publish signed APK and generate release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ needs.build.outputs.name }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$NAME.apk" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            --title "AAPS SMS Helper $GITHUB_REF_NAME"

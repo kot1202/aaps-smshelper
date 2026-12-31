@@ -2,6 +2,10 @@
 
 [English](README.md) · **简体中文**
 
+[![Android 构建状态](https://github.com/kot1202/aaps-smshelper/actions/workflows/android-build.yml/badge.svg?branch=dev)](https://github.com/kot1202/aaps-smshelper/actions/workflows/android-build.yml)
+[![最新版本](https://img.shields.io/github/v/release/kot1202/aaps-smshelper)](https://github.com/kot1202/aaps-smshelper/releases/latest)
+[下载签名 APK](https://github.com/kot1202/aaps-smshelper/releases/latest) · [构建与签名配置](docs/android-build.md)
+
 在 Android 手机上选择 AAPS 命令、填写参数、预览短信。助手把接收号码和正文带到系统短信应用，由你核对并手动发送。
 
 [图解使用指南（PDF）](docs/guide.pdf) · [GitHub](https://github.com/kot1202/aaps-smshelper) · [Gitee](https://gitee.com/kot1202/ApsSmsHelper) · [AAPS 短信通信文档](https://wiki.aaps.app/en/latest/RemoteFeatures/SMSCommands.html)
@@ -49,6 +53,8 @@
 - 扫码导入需要相机权限。认证短信可能留在系统短信会话中。反馈问题时请遮挡手机号、二维码、密钥、PIN 和验证码。
 
 ## 从源码构建
+
+GitHub Actions 在 `dev` 构建调试包，在 `master` 构建签名正式包。只有推送 `v1.0.0` 这样的版本标签才会发布 GitHub Release。首次发布后，可在发布页的 **Assets** 下下载 APK。
 
 支持 Android 7.0（API 24）及以上。使用 Android Studio 打开仓库根目录，配置 JDK 21 和 Android SDK 37.1，完成 Gradle 同步后运行 `app` 模块。
 

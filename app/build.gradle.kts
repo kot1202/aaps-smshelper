@@ -11,6 +11,8 @@ android {
 
     defaultConfig {
         applicationId = "diy.apps.smshelper"
+        providers.gradleProperty("ciVersionCode").orNull?.let { versionCode = it.toInt() }
+        providers.gradleProperty("ciVersionName").orNull?.let { versionName = it }
     }
     buildFeatures {
         compose = true
