@@ -1,17 +1,18 @@
 package diy.apps.smshelper.compose.console
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import diy.apps.smshelper.domain.CommandDetail
 import diy.apps.smshelper.domain.RemoteDevice
 import diy.apps.smshelper.repositories.CommandRepository
 import diy.apps.smshelper.repositories.RemoteDeviceRepository
-import diy.apps.smshelper.tool.concurrent.AppCoroutineScopes
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 
 @HiltViewModel(
     assistedFactory = ConsoleViewModel.Factory::class
@@ -19,26 +20,15 @@ import kotlinx.coroutines.launch
 class ConsoleViewModel @AssistedInject constructor(
     @Assisted private val deviceId: Int,
     @Assisted private val commandId: String,
-    private val appCoroutineScopes: AppCoroutineScopes,
-    private val remoteDeviceRepository: RemoteDeviceRepository,
-    private val commandRepository: CommandRepository,
+    remoteDeviceRepository: RemoteDeviceRepository,
+    commandRepository: CommandRepository,
 ) : ViewModel() {
-    fun sendSmsForCommand() {
-        //TODO 发送命令短信
-    }
+    val command = commandRepository.loadBy(commandId)?.let(::CommandDetail)
+    data class DeviceResult(val device: RemoteDevice?)
 
-    private val _device: MutableStateFlow<RemoteDevice?> = MutableStateFlow(null)
-    val device: MutableStateFlow<RemoteDevice?> = _device
-
-    init {
-        Log.d("ConsoleViewModel", "Initialized with deviceId: $deviceId, commandId: $commandId")
-        appCoroutineScopes.io.launch {
-            val entity = remoteDeviceRepository.loadBy(deviceId)
-            if (null != entity) {
-                _device.value = RemoteDevice(entity)
-            }
-        }
-    }
+    val result = remoteDeviceRepository.observeAll()
+        .map { rows -> DeviceResult(rows.firstOrNull { it.id == deviceId }?.let(::RemoteDevice)) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     @AssistedFactory
     interface Factory {

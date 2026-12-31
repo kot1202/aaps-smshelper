@@ -7,7 +7,7 @@ interface RemoteDeviceRepository {
 
     fun observeAll(): Flow<List<RemoteDeviceEntity>>
 
-    fun save(entity: RemoteDeviceEntity)
+    suspend fun save(entity: RemoteDeviceEntity)
 
     suspend fun loadBy(id: Int): RemoteDeviceEntity?
     fun delete(entity: RemoteDeviceEntity)

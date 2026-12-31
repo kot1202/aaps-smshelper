@@ -1,7 +1,5 @@
 package diy.apps.smshelper.repositories.entites
 
-import java.util.UUID
-
 /**
  * 命令实体
  *
@@ -11,14 +9,14 @@ import java.util.UUID
  * @param command 命令（官方名称）
  * @param summary 命令摘要（官方摘要）
  * @param authentication 是否需要认证
- * @param commandParams 命令参数
+ * @param params 命令参数
  * */
 data class CommandEntity(
-    val id: String = UUID.randomUUID().toString(),
-    val name: String,
-    val description: String,
+    val id: String,
+    val name: Int,
+    val description: Int,
     val command: String,
     val summary: String,
     val authentication: Boolean,
-    val commandParams: List<CommandParam> = emptyList(),
+    val params: List<CommandParam> = emptyList(),
 )

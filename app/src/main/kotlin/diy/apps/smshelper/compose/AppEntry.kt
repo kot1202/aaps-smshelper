@@ -73,9 +73,9 @@ fun AppEntry() {
                             factory.create(it.id)
                         }
                     )
-                val resultKeyGetQR = UUID.randomUUID().toString()
+                val resultKeyGetQR = androidx.compose.runtime.saveable.rememberSaveable { UUID.randomUUID().toString() }
                 ResultEffect<String>(resultKeyGetQR) { qrCode ->
-                    editorViewModel.inputSecret(qrCode)
+                    editorViewModel.importQr(qrCode)
                 }
 
                 RemoteDeviceEditorScreen(
@@ -107,18 +107,10 @@ fun AppEntry() {
                     onBack = {
                         backPressed()
                     },
-                    onCommand = {
-                        backStack.add(NavConsole(nav.deviceId, "commandId"))
+                    onCommand = { deviceId, command ->
+                        backStack.add(NavConsole(deviceId, command.entity.id))
                     },
-                    onClickAuthIcon = {
-                        backStack.add(
-                            NavTipDialog(
-                                title = "提示",
-                                message = it,
-                                confirmText = "明白了"
-                            )
-                        )
-                    }
+                    deviceId = nav.deviceId,
                 )
             }
 
@@ -142,7 +134,15 @@ fun AppEntry() {
             ) {
                 val resultBus = LocalResultEventBus.current
 
-                OkCancelDialog()
+                OkCancelDialog(
+                    title = it.title,
+                    message = it.message,
+                    onDismiss = { backPressed() },
+                    onConfirm = {
+                        resultBus.sendResult(it.resultKey, true)
+                        backPressed()
+                    }
+                )
             }
 
             entry<NavTipDialog>(
@@ -162,4 +162,3 @@ fun AppEntry() {
         }
     )
 }
-

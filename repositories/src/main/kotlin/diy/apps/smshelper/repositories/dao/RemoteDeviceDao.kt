@@ -15,7 +15,7 @@ interface RemoteDeviceDao {
     suspend fun insert(entity: RemoteDeviceEntity)
 
     @Update
-    suspend fun update(entity: RemoteDeviceEntity)
+    suspend fun update(entity: RemoteDeviceEntity): Int
 
     @Query("SELECT * FROM remote_device")
     fun observeAll(): Flow<List<RemoteDeviceEntity>>

@@ -19,9 +19,9 @@ class RemoteDeviceViewModel @Inject constructor(
         remoteDeviceRepository.delete(device.entity)
     }
 
-    val items: StateFlow<List<RemoteDevice>> = remoteDeviceRepository.observeAll()
+    val items: StateFlow<List<RemoteDevice>?> = remoteDeviceRepository.observeAll()
         .map {
             it.map { entity -> RemoteDevice(entity) }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), null)
 }

@@ -14,18 +14,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -41,11 +41,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -58,6 +58,7 @@ import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import diy.apps.smshelper.R
+import diy.apps.smshelper.ui.theme.cameraForeground
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -91,7 +92,7 @@ fun QrScannerScreen(
  * 根据相机权限状态展示扫描预览或授权说明。
  */
 @Composable
-private fun QrScannerContent(
+internal fun QrScannerContent(
     hasCameraPermission: Boolean,
     shouldShowRationale: Boolean,
     onRequestPermission: () -> Unit,
@@ -110,7 +111,7 @@ private fun QrScannerContent(
 
         CloseButton(
             onClick = onBack,
-            modifier = Modifier.align(Alignment.TopEnd)
+            modifier = Modifier.align(Alignment.TopStart)
         )
     }
 }
@@ -203,55 +204,62 @@ private fun QrCameraPreview(onFinish: (String) -> Unit) {
             modifier = Modifier.fillMaxSize()
         )
 
-        QrScanOverlay()
-
-        if (hasFlashUnit) {
-            Surface(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 96.dp),
-                shape = CircleShape,
-                color = Color.Black.copy(alpha = 0.55f)
-            ) {
-                IconButton(
-                    onClick = {
-                        torchEnabled = !torchEnabled
-                        cameraController.enableTorch(torchEnabled)
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_flashlight),
-                        contentDescription = stringResource(
-                            if (torchEnabled) {
-                                R.string.qr_scanner_disable_torch
-                            } else {
-                                R.string.qr_scanner_enable_torch
-                            }
-                        ),
-                        tint = if (torchEnabled) MaterialTheme.colorScheme.primary else Color.White
-                    )
-                }
-            }
+        ScannerControls(hasFlashUnit, torchEnabled) {
+            torchEnabled = !torchEnabled
+            cameraController.enableTorch(torchEnabled)
         }
 
         if (cameraError) {
             Text(
                 text = stringResource(R.string.qr_scanner_camera_error),
-                color = Color.White,
+                color = cameraForeground,
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .background(Color.Black.copy(alpha = 0.7f))
+                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.7f))
                     .padding(16.dp)
             )
         }
     }
 }
 
+@Composable
+internal fun androidx.compose.foundation.layout.BoxScope.ScannerControls(
+    hasFlashUnit: Boolean, torchEnabled: Boolean, toggleTorch: () -> Unit
+) {
+    QrScanOverlay()
+
+    if (hasFlashUnit) {
+        Surface(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 96.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f)
+        ) {
+            TextButton(onClick = toggleTorch) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_flashlight),
+                    contentDescription = stringResource(
+                        if (torchEnabled) {
+                            R.string.qr_scanner_disable_torch
+                        } else {
+                            R.string.qr_scanner_enable_torch
+                        }
+                    ),
+                    tint = cameraForeground
+                )
+                Text(stringResource(if (torchEnabled) R.string.qr_scanner_disable_torch else R.string.qr_scanner_enable_torch),
+                    Modifier.padding(horizontal = 8.dp), color = cameraForeground)
+            }
+        }
+    }
+}
+
 /**
- * 展示位于安全区域右上角的圆形关闭按钮。
+ * 展示位于安全区域左上角的返回按钮。
  */
 @Composable
-private fun CloseButton(
+internal fun CloseButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -260,14 +268,17 @@ private fun CloseButton(
             .statusBarsPadding()
             .padding(16.dp),
         shape = CircleShape,
-        color = Color.Black.copy(alpha = 0.55f)
+        color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f)
     ) {
-        IconButton(onClick = onClick) {
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = stringResource(R.string.qr_scanner_close),
-                tint = Color.White
-            )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onClick) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_back),
+                    contentDescription = stringResource(R.string.qr_scanner_close),
+                    tint = cameraForeground
+                )
+            }
+            Text(stringResource(R.string.scan_title), Modifier.padding(end = 16.dp), color = cameraForeground)
         }
     }
 }
@@ -287,6 +298,8 @@ private fun createBarcodeScanner(): BarcodeScanner {
  */
 @Composable
 private fun QrScanOverlay() {
+    val maskColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f)
+    val cornerColor = MaterialTheme.colorScheme.let { if (it.background.luminance() < 0.5f) it.primary else it.primaryContainer }
     Box(modifier = Modifier.fillMaxSize()) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val frameSize = size.minDimension * 0.68f
@@ -294,8 +307,7 @@ private fun QrScanOverlay() {
             val frameTop = (size.height - frameSize) / 2f
             val frameRight = frameLeft + frameSize
             val frameBottom = frameTop + frameSize
-            val maskColor = Color.Black.copy(alpha = 0.55f)
-            val cornerColor = Color.White
+
             val cornerLength = 36.dp.toPx()
             val cornerWidth = 4.dp.toPx()
 
@@ -324,7 +336,7 @@ private fun QrScanOverlay() {
 
         Text(
             text = stringResource(R.string.qr_scanner_guide),
-            color = Color.White,
+            color = cameraForeground,
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -383,23 +395,4 @@ private fun CameraPermissionContent(
             Text(text = stringResource(R.string.qr_scanner_request_permission))
         }
     }
-}
-
-/**
- * 预览未获得相机权限时的二维码扫描界面。
- */
-@Composable
-@Preview(
-    showBackground = true,
-    showSystemUi = true,
-    device = "spec:width=411dp,height=891dp,dpi=160"
-)
-private fun PreviewQrScannerContent() {
-    QrScannerContent(
-        hasCameraPermission = false,
-        shouldShowRationale = true,
-        onRequestPermission = {},
-        onBack = {},
-        onFinish = {}
-    )
 }

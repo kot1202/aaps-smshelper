@@ -6,7 +6,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import diy.apps.smshelper.ui.preview.ComponentPreview
+import diy.apps.smshelper.ui.theme.AppTheme
 import androidx.compose.ui.unit.dp
 
 /**
@@ -43,7 +49,13 @@ fun CircularSolidProgress(
 }
 
 @Composable
-@Preview
-fun CircularSolidProgressPreview() {
-    CircularSolidProgress()
+@ComponentPreview
+private fun CircularSolidProgressPreview() {
+    AppTheme {
+        Surface {
+            Box(Modifier.padding(Space.page), contentAlignment = Alignment.Center) {
+                CircularSolidProgress(Modifier.size(Space.counter), progress = 0.75f)
+            }
+        }
+    }
 }

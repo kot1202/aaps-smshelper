@@ -9,8 +9,7 @@ import diy.apps.smshelper.repositories.entites.RemoteDeviceEntity
 class RemoteDevice(
     val entity: RemoteDeviceEntity
 ) {
-    private val codeGenerator = TOTPGenerator.Builder(entity.secret)
-        .build()
+    private val codeGenerator = lazy { TOTPGenerator.Builder(secretKey(entity.secret)).build() }
 
     val name: String
         get() = entity.name
@@ -20,5 +19,15 @@ class RemoteDevice(
         get() = entity.pin
 
     val code: String
-        get() = codeGenerator.now()
+        get() = codeGenerator.value.now()
+}
+
+fun secretKey(raw: String): String {
+    val input = raw.trim()
+    val key = if (input.startsWith("otpauth://")) {
+        val uri = android.net.Uri.parse(input)
+        require(uri.host == "totp" && uri.getQueryParameter("issuer") == "AndroidAPS")
+        requireNotNull(uri.getQueryParameter("secret"))
+    } else input
+    return key.uppercase().also { require(it.matches(Regex("[A-Z2-7]+=*"))) }
 }

@@ -21,14 +21,9 @@ internal class RemoteDeviceRepositoryImpl @Inject constructor(
         return remoteDeviceDao.observeAll()
     }
 
-    override fun save(entity: RemoteDeviceEntity) {
-        appCoroutineScopes.io.launch {
-            if (entity.id == 0) {
-                remoteDeviceDao.insert(entity)
-            } else {
-                remoteDeviceDao.update(entity)
-            }
-        }
+    override suspend fun save(entity: RemoteDeviceEntity) {
+        if (entity.id == 0) remoteDeviceDao.insert(entity)
+        else check(remoteDeviceDao.update(entity) == 1)
     }
 
     override suspend fun loadBy(id: Int): RemoteDeviceEntity? {

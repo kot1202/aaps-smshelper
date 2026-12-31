@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
+import diy.apps.smshelper.ui.preview.ComponentPreview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -84,9 +84,7 @@ private fun TipDialogContent(
 }
 
 @Composable
-@Preview(
-    showBackground = true
-)
+@ComponentPreview
 fun PreviewTipDialogContent() {
     AppTheme() {
         TipDialogContent(
@@ -97,6 +95,3 @@ fun PreviewTipDialogContent() {
         )
     }
 }
-
-
-

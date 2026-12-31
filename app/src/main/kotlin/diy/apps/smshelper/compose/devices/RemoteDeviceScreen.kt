@@ -1,54 +1,26 @@
 package diy.apps.smshelper.compose.devices
 
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Card
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import diy.apps.smshelper.R
+import diy.apps.smshelper.compose.dialog.OkCancelDialog
 import diy.apps.smshelper.domain.RemoteDevice
-import diy.apps.smshelper.repositories.entites.RemoteDeviceEntity
-import diy.apps.smshelper.ui.theme.AppTheme
-import diy.apps.smshelper.ui.widget.CircularSolidProgress
+import diy.apps.smshelper.ui.widget.*
 import kotlinx.coroutines.delay
-import kotlin.time.Duration.Companion.milliseconds
-
+import diy.apps.smshelper.ui.preview.PreviewSamples
+import diy.apps.smshelper.ui.preview.ScreenPreview
+import diy.apps.smshelper.ui.theme.AppTheme
 
 @Composable
 fun RemoteDeviceScreen(
@@ -57,322 +29,109 @@ fun RemoteDeviceScreen(
     onEdit: (Int) -> Unit,
     onCommands: (Int) -> Unit,
 ) {
-    val items = viewModel.items.collectAsState()
-
-    RemoteDeviceContent(
-        items = items.value,
-        onAdd = onAdd,
-        onEdit = {
-            onEdit(it.entity.id)
-        },
-        onDelete = {
-            viewModel.delete(it)
-        },
-        onEnterCommands = {
-            onCommands(it.entity.id)
-        }
-    )
+    val devices by viewModel.items.collectAsState()
+    DevicesContent(devices, onAdd, onEdit, onCommands, viewModel::delete) { CodeRow(it) }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RemoteDeviceContent(
-    items: List<RemoteDevice>,
+private fun DevicesContent(
+    devices: List<RemoteDevice>?,
     onAdd: () -> Unit,
-    onEdit: (RemoteDevice) -> Unit,
+    onEdit: (Int) -> Unit,
+    onCommands: (Int) -> Unit,
     onDelete: (RemoteDevice) -> Unit,
-    onEnterCommands: (RemoteDevice) -> Unit,
+    codeRow: @Composable (RemoteDevice) -> Unit
 ) {
-    val selectedItem = remember { mutableStateOf<RemoteDevice?>(null) }
-
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text(text = "远程设备") },
-                actions = {
-                    IconButton(onClick = onAdd) {
-                        Icon(
-                            imageVector = Icons.Filled.Add,
-                            contentDescription = "Localized description"
-                        )
+    var deleting by rememberSaveable { mutableStateOf<Int?>(null) }
+    Page(R.string.devices, bottom = {
+        Action(R.string.add_device, icon = R.drawable.ic_added, click = onAdd)
+    }) { modifier ->
+        val list = devices
+        when {
+            list == null -> Box(modifier, contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            list.isEmpty() -> Column(modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                Glyph(R.drawable.line_empty, modifier = Modifier.size(Space.emptyArt))
+                HeadingText(R.string.empty_title)
+                Spacer(Modifier.height(Space.small))
+                Hint(stringResource(R.string.empty_hint))
+            }
+            else -> LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(Space.page),
+                contentPadding = PaddingValues(vertical = Space.small)) {
+                items(list, key = { it.entity.id }) { device ->
+                    val id = device.entity.id
+                    Panel {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            DeviceName(device)
+                            IconButton(onClick = { onEdit(id) }) { Glyph(R.drawable.line_edit, R.string.edit_device) }
+                            IconButton(onClick = { deleting = id }) {
+                                Glyph(R.drawable.line_delete, R.string.delete_device, tint = colors.error)
+                            }
+                        }
+                        codeRow(device)
+                        HorizontalDivider()
+                        ChoiceRow(R.string.choose_command) { onCommands(id) }
                     }
                 }
-            )
+            }
         }
-    ) { innerPadding ->
-        RemoteDeviceList(
-            modifier = Modifier.padding(innerPadding),
-            items = items,
-            onItemClick = onEnterCommands,
-            onItemLongClick = {
-                selectedItem.value = it
-            }
-        )
     }
-
-    // 底部对话框
-    if (null != selectedItem.value) {
-        OptionsDialog(
-            onDelete = {
-                val item = selectedItem.value!!
-                selectedItem.value = null
-                onDelete(item)
+    devices?.firstOrNull { it.entity.id == deleting }?.let { device ->
+        OkCancelDialog(
+            title = stringResource(R.string.delete_device),
+            message = stringResource(R.string.delete_prompt, device.name),
+            onDismiss = { deleting = null },
+            onConfirm = {
+                deleting = null
+                onDelete(device)
             },
-            onEdit = {
-                val item = selectedItem.value!!
-                selectedItem.value = null
-                onEdit(item)
-            },
-            onDismiss = {
-                selectedItem.value = null
-            }
+            destructive = true
         )
     }
 }
 
 @Composable
-@Preview(
-    showBackground = true,
-    showSystemUi = true,
-    widthDp = 393,
-    heightDp = 851,
-)
-private fun PreviewRemoteDeviceContent() {
-    AppTheme {
-        RemoteDeviceContent(
-            items = mockRemoteDevices(),
-            onAdd = {},
-            onEdit = {},
-            onDelete = {},
-            onEnterCommands = {}
-        )
-    }
-}
-
-// ================================== 设备列表 ================================
-@Composable
-private fun RemoteDeviceList(
-    modifier: Modifier = Modifier,
-    items: List<RemoteDevice>,
-    onItemClick: (RemoteDevice) -> Unit,
-    onItemLongClick: (RemoteDevice) -> Unit,
-) {
-    var commonProgress by remember { mutableFloatStateOf(mathProgress()) }
-    LaunchedEffect("common_progress") {
+private fun CodeRow(device: RemoteDevice) {
+    val seconds by produceState(System.currentTimeMillis() / 1000L) {
         while (true) {
-            val current = mathProgress()
-            commonProgress = current
-            delay(100.milliseconds)
+            value = System.currentTimeMillis() / 1000L
+            delay(1000L - System.currentTimeMillis() % 1000L)
         }
     }
+    val remaining = (30 - seconds % 30).toInt()
+    val code = remember(device, seconds / 30) { runCatching { device.code }.getOrNull() }
+    if (code == null) {
+        Hint(stringResource(R.string.invalid_secret), true)
+        return
+    }
+    CodeDisplay(code, remaining)
+}
 
-    LazyColumn(modifier) {
-        items(items) { item ->
-            RemoteDeviceCard(
-                remoteDevice = item,
-                progress = commonProgress,
-                onClickCard = onItemClick,
-                onLongClickCard = onItemLongClick,
-            )
+@Composable
+private fun CodeDisplay(code: String, remaining: Int) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(code.chunked(3).joinToString(" "), Modifier.weight(1f), color = colors.primary,
+            style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+        Box(Modifier.size(Space.counter), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(progress = { remaining / 30f }, modifier = Modifier.fillMaxSize(),
+                trackColor = colors.primaryContainer, strokeWidth = 3.dp)
+            Text(stringResource(R.string.seconds_left, remaining), style = MaterialTheme.typography.labelMedium)
         }
     }
 }
 
+@ScreenPreview
 @Composable
-@Preview(
-    showBackground = true,
-    widthDp = 393,
-    heightDp = 851,
-)
-private fun PreviewRemoteDeviceList() {
+private fun PreviewDevices() {
     AppTheme {
-        RemoteDeviceList(
-            items = mockRemoteDevices(),
-            onItemClick = {},
-            onItemLongClick = {},
-        )
-    }
-}
-
-// ================================== 设备条目 ================================
-
-@Composable
-fun RemoteDeviceCard(
-    modifier: Modifier = Modifier,
-    remoteDevice: RemoteDevice,
-    progress: Float,
-    onClickCard: (RemoteDevice) -> Unit,
-    onLongClickCard: (RemoteDevice) -> Unit,
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .combinedClickable(
-                onClick = { onClickCard(remoteDevice) },
-                onLongClick = { onLongClickCard(remoteDevice) },
-            ),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentHeight()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            Column {
-                Text(
-                    text = remoteDevice.name,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp
-                )
-                Text(
-                    text = remoteDevice.phone,
-                    fontSize = 16.sp,
-                )
-                Row() {
-                    Text(
-                        text = remoteDevice.code,
-                        fontSize = 16.sp,
-                    )
-
-                    Spacer(modifier = Modifier.width(4.dp))
-
-                    Text(
-                        text = "(${remoteDevice.pin})",
-                        fontSize = 14.sp,
-                        color = Color.Magenta
-                    )
-                }
-            }
-
-            CircularSolidProgress(
-                modifier = Modifier
-                    .size(48.dp)
-                    .align(Alignment.CenterEnd),
-                progress = progress
-            )
+        DevicesContent(PreviewSamples.devices, {}, {}, {}, {}) {
+            if (it.entity.id == 1) CodeDisplay("382614", 24) else CodeDisplay("706295", 24)
         }
     }
 }
 
+@ScreenPreview
 @Composable
-@Preview
-private fun PreviewRemoteDeviceCard() {
-    AppTheme {
-        RemoteDeviceCard(
-            remoteDevice = mockRemoteDevice(),
-            progress = mathProgress(),
-            onClickCard = {},
-            onLongClickCard = {},
-        )
-    }
+private fun PreviewEmptyDevices() {
+    AppTheme { DevicesContent(emptyList(), {}, {}, {}, {}) {} }
 }
-
-// ============================ 底部对话框
-@Composable
-private fun OptionsDialog(
-    onDelete: () -> Unit,
-    onEdit: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            dismissOnBackPress = false,
-            dismissOnClickOutside = false,
-        )
-    ) {
-        OptionsDialogContent(
-            onDelete = onDelete,
-            onEdit = onEdit,
-            onCancel = onDismiss
-        )
-    }
-}
-
-@Composable
-private fun OptionsDialogContent(
-    onDelete: () -> Unit,
-    onEdit: () -> Unit,
-    onCancel: () -> Unit,
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .wrapContentHeight(),
-        shape = RoundedCornerShape(16.dp),
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Text(
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                text = "操作？"
-            )
-
-            Spacer(Modifier.height(16.dp))
-
-            TextButton(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onDelete,
-            ) {
-                Text("删除")
-            }
-
-            TextButton(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onEdit
-            ) {
-                Text("修改")
-            }
-
-            TextButton(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onCancel
-            ) {
-                Text("取消")
-            }
-        }
-    }
-}
-
-@Composable
-@Preview
-private fun PreviewOptionsDialog() {
-    AppTheme() {
-        OptionsDialogContent(
-            onDelete = {},
-            onEdit = {},
-            onCancel = {}
-        )
-    }
-}
-
-
-fun mathProgress(): Float {
-    return (System.currentTimeMillis() % 30000).toFloat() / 30000f
-}
-
-private fun mockRemoteDevices() = List(10) {
-    RemoteDevice(
-        entity = RemoteDeviceEntity(
-            id = it,
-            name = "Test$it",
-            phone = "1234567890",
-            pin = "258",
-            secret = "secret"
-        )
-    )
-}
-
-private fun mockRemoteDevice() = RemoteDevice(
-    entity = RemoteDeviceEntity(
-        id = 1,
-        name = "Test",
-        phone = "1234567890",
-        pin = "258",
-        secret = "secret"
-    )
-)

@@ -1,304 +1,129 @@
 package diy.apps.smshelper.compose.editor
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Done
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import diy.apps.smshelper.R
+import diy.apps.smshelper.ui.preview.ScreenPreview
 import diy.apps.smshelper.ui.theme.AppTheme
+import diy.apps.smshelper.ui.widget.*
 
 @Composable
 fun RemoteDeviceEditorScreen(
     editorViewModel: RemoteDeviceEditorViewModel,
     onClickQrScan: () -> Unit,
     onSaved: () -> Unit,
-    onBack: () -> Unit,
+    onBack: () -> Unit
 ) {
-
-    val name = editorViewModel.name.collectAsState()
-    val phone = editorViewModel.phone.collectAsState()
-    val pin = editorViewModel.pin.collectAsState()
-    val secret = editorViewModel.secret.collectAsState()
-    val nameError = editorViewModel.nameError.collectAsState()
-    val phoneError = editorViewModel.phoneError.collectAsState()
-    val pinError = editorViewModel.pinError.collectAsState()
-    val secretError = editorViewModel.secretError.collectAsState()
-    val canSaved = editorViewModel.canSaved.collectAsState()
-
-    RemoteDeviceEditorContent(
-        name = name.value,
-        phone = phone.value,
-        pin = pin.value,
-        secret = secret.value,
-        canSaved = canSaved.value,
-        nameError = nameError.value,
-        phoneError = phoneError.value,
-        pinError = pinError.value,
-        secretError = secretError.value,
-        onNameChanged = { editorViewModel.inputName(it) },
-        onPhoneChanged = { editorViewModel.inputPhone(it) },
-        onPinChanged = { editorViewModel.inputPin(it) },
-        onSecretChanged = { editorViewModel.inputSecret(it) },
-        onClickQrScan = onClickQrScan,
-        onSave = {
-            editorViewModel.save()
-            // 需要清理吗？
-            onSaved()
-        },
-        onBack = onBack,
+    val vm = editorViewModel
+    LaunchedEffect(vm.saved) { if (vm.saved) onSaved() }
+    BackHandler(enabled = vm.saving) {}
+    EditorContent(
+        EditorForm(
+            editing = vm.editing, name = vm.name, phone = vm.phone, pin = vm.pin, secret = vm.secret,
+            canSave = vm.canSave, loading = vm.loading, missing = vm.missing, saving = vm.saving,
+            failed = vm.failed, invalidSecret = vm.invalidSecret, pinError = vm.pin.isNotEmpty() && !vm.validPin
+        ),
+        onBack, onClickQrScan, vm::save,
+        { vm.name = it }, { vm.phone = it }, { vm.pin = it }, vm::inputSecret
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+private data class EditorForm(
+    val editing: Boolean = false,
+    val name: String = "",
+    val phone: String = "",
+    val pin: String = "",
+    val secret: String = "",
+    val canSave: Boolean = false,
+    val loading: Boolean = false,
+    val missing: Boolean = false,
+    val saving: Boolean = false,
+    val failed: Boolean = false,
+    val invalidSecret: Boolean = false,
+    val pinError: Boolean = false
+)
+
 @Composable
-private fun RemoteDeviceEditorContent(
-    name: String,
-    phone: String,
-    pin: String,
-    secret: String,
-    canSaved: Boolean,
-    nameError: Boolean,
-    phoneError: Boolean,
-    pinError: Boolean,
-    secretError: Boolean,
-    onNameChanged: (String) -> Unit,
-    onPhoneChanged: (String) -> Unit,
-    onPinChanged: (String) -> Unit,
-    onSecretChanged: (String) -> Unit,
-    onClickQrScan: () -> Unit,
+private fun EditorContent(
+    form: EditorForm,
     onBack: () -> Unit,
-    onSave: () -> Unit,
+    onClickQrScan: () -> Unit,
+    save: () -> Unit,
+    changeName: (String) -> Unit,
+    changePhone: (String) -> Unit,
+    changePin: (String) -> Unit,
+    changeSecret: (String) -> Unit
 ) {
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text(text = "编辑设备") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "退出编辑"
-                        )
+    Page(if (form.editing) R.string.edit_device else R.string.add_device, { if (!form.saving) onBack() }, {
+        if (form.failed) Hint(stringResource(R.string.save_failed), true)
+        Action(R.string.save, form.canSave, click = save)
+    }) { modifier ->
+        Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Space.row)) {
+            when {
+                form.loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                form.missing -> Hint(stringResource(R.string.unavailable), true)
+                else -> {
+                    HeadingText(R.string.basic_info)
+                    Panel {
+                        Field(R.string.device_name, form.name, !form.saving) { changeName(it) }
+                        Field(R.string.phone, form.phone, !form.saving, KeyboardType.Phone) { changePhone(it) }
                     }
-                },
-                actions = {
-                    IconButton(
-                        onClick = onSave,
-                        enabled = canSaved
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Done,
-                            contentDescription = "保存"
-                        )
+                    HeadingText(R.string.auth_info)
+                    Panel {
+                        val pinError = form.pinError
+                        Field(R.string.pin, form.pin, !form.saving, KeyboardType.NumberPassword, true, pinError) { changePin(it) }
+                        if (pinError) Hint(stringResource(R.string.invalid_pin), true)
+                        Field(R.string.secret, form.secret, !form.saving, KeyboardType.Password, true,
+                            form.invalidSecret, changeSecret)
+                        if (form.invalidSecret) Hint(stringResource(R.string.invalid_secret), true)
+                        FilledTonalButton(onClick = onClickQrScan, enabled = !form.saving,
+                            modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) {
+                            Glyph(R.drawable.ic_qr_scan)
+                            Spacer(Modifier.width(Space.small))
+                            Text(stringResource(R.string.scan_import))
+                        }
                     }
                 }
-            )
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            RemoteDeviceEditor(
-                name = name,
-                phone = phone,
-                pin = pin,
-                secret = secret,
-                nameError = nameError,
-                phoneError = phoneError,
-                pinError = pinError,
-                secretError = secretError,
-                onNameChanged = onNameChanged,
-                onPhoneChanged = onPhoneChanged,
-                onPinChanged = onPinChanged,
-                onSecretChanged = onSecretChanged,
-                onClickQrScan = onClickQrScan
-            )
-        }
-    }
-}
-
-@Composable
-@Preview
-private fun PreviewRemoteDeviceEditorContent() {
-    AppTheme {
-        RemoteDeviceEditorContent(
-            name = "Test",
-            phone = "1234567890",
-            pin = "258",
-            secret = "secret",
-            nameError = true,
-            phoneError = true,
-            pinError = true,
-            secretError = true,
-            canSaved = true,
-            onNameChanged = {},
-            onPhoneChanged = {},
-            onPinChanged = {},
-            onSecretChanged = {},
-            onClickQrScan = {},
-            onBack = {},
-            onSave = {}
-        )
-    }
-}
-
-// ============================== 编辑器
-@Composable
-private fun RemoteDeviceEditor(
-    name: String,
-    phone: String,
-    pin: String,
-    secret: String,
-    nameError: Boolean,
-    phoneError: Boolean,
-    pinError: Boolean,
-    secretError: Boolean,
-    onNameChanged: (String) -> Unit,
-    onPhoneChanged: (String) -> Unit,
-    onPinChanged: (String) -> Unit,
-    onSecretChanged: (String) -> Unit,
-    onClickQrScan: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .wrapContentHeight()
-            .padding(horizontal = 16.dp)
-    ) {
-        EditText(
-            title = "设备名称",
-            value = name,
-            error = nameError,
-            onValueChange = onNameChanged
-        )
-
-        Spacer(modifier = Modifier.padding(vertical = 8.dp))
-
-        EditText(
-            title = "手机号码",
-            value = phone,
-            error = phoneError,
-            onValueChange = onPhoneChanged
-        )
-
-        Spacer(modifier = Modifier.padding(vertical = 8.dp))
-
-        EditText(
-            title = "PIN",
-            value = pin,
-            error = pinError,
-            onValueChange = onPinChanged
-        )
-
-        Spacer(modifier = Modifier.padding(vertical = 8.dp))
-
-        Row(
-            modifier = Modifier
-                .wrapContentHeight()
-                .fillMaxWidth()
-        ) {
-            TextField(
-                modifier = Modifier.weight(1.0f),
-                label = { Text("二维码") },
-                value = secret,
-                isError = secretError,
-                onValueChange = onSecretChanged,
-            )
-
-            IconButton(
-                modifier = Modifier
-                    .size(54.dp),
-                onClick = onClickQrScan
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_qr_scan),
-                    contentDescription = "扫码",
-                )
             }
         }
     }
 }
 
 @Composable
-@Preview(
-    showBackground = true,
-)
-private fun PreviewRemoteDeviceEditor() {
-    AppTheme() {
-        RemoteDeviceEditor(
-            name = "Test",
-            phone = "1234567890",
-            pin = "258",
-            secret = "secret",
-            nameError = true,
-            phoneError = true,
-            pinError = true,
-            secretError = true,
-            onNameChanged = {},
-            onPhoneChanged = {},
-            onPinChanged = {},
-            onSecretChanged = {},
-            onClickQrScan = {},
-        )
-    }
-}
-
-// ============================ 输入框 ================================
-@Composable
-private fun EditText(
-    modifier: Modifier = Modifier,
-    title: String,
-    value: String,
-    error: Boolean,
-    onValueChange: (String) -> Unit,
+private fun Field(
+    label: Int, value: String, enabled: Boolean, type: KeyboardType = KeyboardType.Text,
+    privateField: Boolean = false, error: Boolean = false, change: (String) -> Unit
 ) {
-    TextField(
-        modifier = Modifier.fillMaxWidth(),
-        value = value,
-        onValueChange = onValueChange,
-        singleLine = true,
-        isError = error,
-        label = {
-            Text(text = title)
-        },
+    var visible by remember { mutableStateOf(false) }
+    OutlinedTextField(
+        value, change, Modifier.fillMaxWidth(), enabled = enabled, singleLine = true,
+        label = { Text(stringResource(label)) }, shape = MaterialTheme.shapes.medium,
+        isError = error, keyboardOptions = KeyboardOptions(keyboardType = type),
+        visualTransformation = if (privateField && !visible) PasswordVisualTransformation() else VisualTransformation.None,
+        trailingIcon = if (privateField) ({
+            IconButton(onClick = { visible = !visible }) { Glyph(R.drawable.line_eye, R.string.visibility) }
+        }) else null
     )
 }
 
+@ScreenPreview
 @Composable
-@Preview(
-    showBackground = true,
-)
-private fun PreviewEditText() {
-    AppTheme() {
-        EditText(
-            title = "设备名称",
-            value = "",
-            onValueChange = {},
-            error = true
-        )
-    }
+private fun PreviewNewDevice() {
+    AppTheme { EditorContent(EditorForm(), {}, {}, {}, {}, {}, {}, {}) }
+}
+
+@ScreenPreview
+@Composable
+private fun PreviewEditDevice() {
+    val form = EditorForm(true, "测试设备", "13800001234", "000", "PREVIEWONLY", canSave = true)
+    AppTheme { EditorContent(form, {}, {}, {}, {}, {}, {}, {}) }
 }

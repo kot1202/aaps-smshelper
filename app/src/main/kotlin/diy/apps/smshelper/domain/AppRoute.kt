@@ -39,6 +39,8 @@ data class NavCommands(
 @Serializable
 data class NavOkCancelDialog(
     val resultKey: String,
+    val title: String = "",
+    val message: String = "",
 ) : NavKey
 
 @Serializable
@@ -46,5 +48,4 @@ data class NavTipDialog(
     val title: String,
     val message: String,
     val confirmText: String,
-    val onConfirm: () -> Unit = {},
 ) : NavKey
