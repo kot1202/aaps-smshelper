@@ -22,7 +22,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AAPS SMS Helper"
+rootProject.name = "aaps-smshelper"
 include(":app")
 include(":repositories")
 include(":tool")
