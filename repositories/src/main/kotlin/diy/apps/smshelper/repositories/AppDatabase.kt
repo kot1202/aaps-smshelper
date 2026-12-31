@@ -20,18 +20,14 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun remoteDeviceDao(): RemoteDeviceDao
 
     internal companion object {
+        @Volatile
         private var instance: AppDatabase? = null
 
-        fun getDatabase(context: Context): AppDatabase {
-            return instance ?: synchronized(this) {
-                buildDatabase(context)
+        fun getDatabase(context: Context): AppDatabase =
+            instance ?: synchronized(this) {
+                instance ?: Room.databaseBuilder(
+                    context.applicationContext, AppDatabase::class.java, "remote_devices.db"
+                ).build().also { instance = it }
             }
-        }
-
-        private fun buildDatabase(context: Context): AppDatabase {
-            instance = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
-                .build()
-            return instance!!
-        }
     }
 }

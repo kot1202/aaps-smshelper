@@ -5,8 +5,12 @@ import diy.apps.smshelper.repositories.RemoteDeviceRepository
 import diy.apps.smshelper.repositories.entites.RemoteDeviceEntity
 import diy.apps.smshelper.tool.concurrent.AppCoroutineScopes
 import diy.apps.smshelper.tool.concurrent.AppExecutors
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 internal class RemoteDeviceRepositoryImpl @Inject constructor(
@@ -17,17 +21,19 @@ internal class RemoteDeviceRepositoryImpl @Inject constructor(
     RemoteDeviceRepository {
     private val remoteDeviceDao = database.remoteDeviceDao()
 
-    override fun observeAll(): Flow<List<RemoteDeviceEntity>> {
-        return remoteDeviceDao.observeAll()
-    }
+    override fun observeAll(): Flow<List<RemoteDeviceEntity>> =
+        remoteDeviceDao.observeAll()
+            .map { rows -> rows.map(DeviceCredentials::decrypt) }
+            .flowOn(Dispatchers.IO)
 
     override suspend fun save(entity: RemoteDeviceEntity) {
-        if (entity.id == 0) remoteDeviceDao.insert(entity)
-        else check(remoteDeviceDao.update(entity) == 1)
+        val encrypted = withContext(Dispatchers.IO) { DeviceCredentials.encrypt(entity) }
+        if (encrypted.id == 0) remoteDeviceDao.insert(encrypted)
+        else check(remoteDeviceDao.update(encrypted) == 1)
     }
 
-    override suspend fun loadBy(id: Int): RemoteDeviceEntity? {
-        return remoteDeviceDao.queryBy(id)
+    override suspend fun loadBy(id: Int): RemoteDeviceEntity? = withContext(Dispatchers.IO) {
+        remoteDeviceDao.queryBy(id)?.let(DeviceCredentials::decrypt)
     }
 
     override fun delete(entity: RemoteDeviceEntity) {
